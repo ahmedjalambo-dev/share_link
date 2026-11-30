@@ -193,6 +193,8 @@ class ProxyServer(
                 break
             }
             val refused = devices.isBlocked(client.inetAddress) && !(admitBlocked && tellBlocked())
+            // Keep a blocked device in the list (greyed) even if it never got a connection through.
+            if (refused) devices.touch(client.inetAddress)
             if (refused || activeConnections.get() >= MAX_CONNECTIONS) {
                 closeQuietly(client)
                 continue

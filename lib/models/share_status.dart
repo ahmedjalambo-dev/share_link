@@ -116,6 +116,7 @@ class ConnectedDevice {
     this.speedDown = 0,
     this.connections = 0,
     this.blocked = false,
+    this.mac,
   });
 
   factory ConnectedDevice.fromMap(Map<Object?, Object?> map) {
@@ -129,6 +130,7 @@ class ConnectedDevice {
       speedDown: map['speedDown'] as int? ?? 0,
       connections: map['connections'] as int? ?? 0,
       blocked: map['blocked'] == true,
+      mac: map['mac'] as String?,
     );
   }
 
@@ -147,8 +149,11 @@ class ConnectedDevice {
   /// Open connections right now.
   final int connections;
 
-  /// Disconnected by the user: no internet until allowed again.
+  /// Blocked by the user: no internet, in this or later sessions, until unblocked.
   final bool blocked;
+
+  /// Its Wi-Fi MAC, when Android reported it (Android 15+).
+  final String? mac;
 
   /// The nickname, else the phone's own name; null when neither is known.
   String? get displayName => nickname ?? name;

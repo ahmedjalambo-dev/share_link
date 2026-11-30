@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 
+import '../models/blocked_device.dart';
 import '../models/client_status.dart';
 import '../models/share_settings.dart';
 import '../models/share_status.dart';
@@ -169,14 +170,26 @@ class ShareChannel {
 
   // Devices list (Phone A)
 
-  /// Cuts a device off (or lets it back in) until sharing restarts.
-  /// Returns false if sharing isn't running.
+  /// Blocks a device for good (it stays blocked in later sessions) or unblocks
+  /// it. Returns false for a block while sharing isn't running.
   static Future<bool> setDeviceBlocked(String address, bool blocked) async =>
       await _control.invokeMethod<bool>('setDeviceBlocked', {
         'address': address,
         'blocked': blocked,
       }) ??
       false;
+
+  /// Devices blocked for good, newest last.
+  static Future<List<BlockedDevice>> getBlockedDevices() async {
+    final list = await _control.invokeListMethod<Object?>('getBlockedDevices');
+    return [
+      for (final item in list ?? const [])
+        if (item is Map) BlockedDevice.fromMap(item),
+    ];
+  }
+
+  /// Unblocks a device; also works while sharing is off.
+  static Future<void> unblockDevice(String ip) => setDeviceBlocked(ip, false);
 
   /// Saves a nickname for the device at [address]; an empty one removes it.
   static Future<void> renameDevice(String address, String nickname) =>

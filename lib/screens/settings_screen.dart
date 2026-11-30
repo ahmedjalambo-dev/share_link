@@ -10,6 +10,7 @@ import '../models/share_settings.dart';
 import '../services/share_channel.dart';
 import '../utils/messages.dart';
 import '../widgets/settings_dialogs.dart';
+import 'blocked_devices_screen.dart';
 
 /// Settings tab: grouped lists like the phone's own settings; each value opens a dialog.
 class SettingsScreen extends StatefulWidget {
@@ -180,6 +181,13 @@ class _SettingsScreenState extends State<SettingsScreen>
     await _reload();
   }
 
+  Future<void> _openBlocked() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const BlockedDevicesScreen()),
+    );
+    await _reload();
+  }
+
   Future<void> _reload() async {
     final settings = await ShareChannel.getSettings();
     if (mounted) setState(() => _settings = settings);
@@ -293,6 +301,15 @@ class _SettingsScreenState extends State<SettingsScreen>
                   subtitle: Text(_bands(l)[settings.band] ?? ''),
                   enabled: settings.customNetworkSupported,
                   onTap: _pickBand,
+                ),
+                ListTile(
+                  leading: const Icon(Icons.block),
+                  title: Text(l.blockedDevicesTitle),
+                  trailing: Text(
+                    '${settings.blockedCount}',
+                    style: Theme.of(context).textTheme.titleSmall,
+                  ),
+                  onTap: _openBlocked,
                 ),
                 _SectionHeader(l.sectionAppearance),
                 ListTile(

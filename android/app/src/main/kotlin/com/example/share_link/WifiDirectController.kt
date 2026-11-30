@@ -213,11 +213,14 @@ class WifiDirectController(context: Context) {
         }
     }
 
+    /** A group client as Android reports it: its MAC and the name it advertises. */
+    data class ClientInfo(val mac: String?, val name: String?)
+
     /**
-     * Device names of the group's Wi-Fi Direct clients by IP address. Only Android 15+ reports
-     * the IPs, and phones that joined from Wi-Fi settings may not be listed, so this is often empty.
+     * The group's Wi-Fi Direct clients by IP address. Only Android 15+ reports the IPs, and phones
+     * that joined from Wi-Fi settings may not be listed, so this is often empty.
      */
-    fun requestClientNames(onResult: (Map<InetAddress, String>) -> Unit) {
+    fun requestClients(onResult: (Map<InetAddress, ClientInfo>) -> Unit) {
         val mgr = manager
         val ch = channel
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM || mgr == null || ch == null) {
@@ -225,11 +228,12 @@ class WifiDirectController(context: Context) {
             return
         }
         mgr.requestGroupInfo(ch) { group ->
-            val names = group?.clientList.orEmpty().mapNotNull { device ->
+            val clients = group?.clientList.orEmpty().mapNotNull { device ->
                 val ip = device.ipAddress ?: return@mapNotNull null
-                device.deviceName?.takeIf { it.isNotBlank() }?.let { ip to it }
+                val mac = device.deviceAddress?.takeIf { it.isNotBlank() && it != "02:00:00:00:00:00" }
+                ip to ClientInfo(mac, device.deviceName?.takeIf { it.isNotBlank() })
             }
-            onResult(names.toMap())
+            onResult(clients.toMap())
         }
     }
 

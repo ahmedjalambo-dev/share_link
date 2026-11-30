@@ -241,9 +241,9 @@
   "deviceRename": "Rename",
   "deviceNickname": "Device name",
   "deviceNicknameHelper": "Leave empty to use its own name.",
-  "deviceDisconnect": "Disconnect",
-  "deviceDisconnectConfirm": "It loses internet until you allow it again or restart sharing.",
-  "deviceAllow": "Allow",
+  "deviceBlock": "Block",
+  "deviceBlockConfirm": "It won't get internet until you unblock it (here or in Settings).",
+  "deviceUnblock": "Unblock",
   "deviceBlocked": "Blocked",
   "band": "Wi-Fi band",
   "bandAuto": "Automatic (recommended)",
@@ -254,11 +254,21 @@
   "sectionAlerts": "Alerts",
   "noInternetAlert": "Alert when there's no internet",
   "noInternetAlertBody": "Shows an alert when the Wi-Fi has no internet.",
-  "tellBlocked": "Tell disconnected devices",
-  "tellBlockedBody": "A phone in Receive mode sees that you disconnected it.",
+  "tellBlocked": "Tell blocked devices",
+  "tellBlockedBody": "A phone in Receive mode sees that you blocked it.",
   "noInternetHere": "The Wi-Fi is connected but has no internet right now.",
   "phoneANoInternet": "The sharing phone has no internet right now.",
   "clientBlocked": "The sharing phone cut off this phone's internet.",
   "errorGaveUp": "Couldn't reach the sharing phone for 10 minutes, so this phone is back on its own internet.",
-  "errorVpnRevoked": "Another VPN took over, so Receive mode stopped."
+  "errorVpnRevoked": "Another VPN took over, so Receive mode stopped.",
+  "blockedDevicesTitle": "Blocked devices",
+  "blockedEmpty": "No blocked devices.",
+  "blockedOn": "Blocked on {date}",
+  "@blockedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  }
 }

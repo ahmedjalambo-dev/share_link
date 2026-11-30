@@ -550,14 +550,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deviceNicknameHelper => 'Leave empty to use its own name.';
 
   @override
-  String get deviceDisconnect => 'Disconnect';
+  String get deviceBlock => 'Block';
 
   @override
-  String get deviceDisconnectConfirm =>
-      'It loses internet until you allow it again or restart sharing.';
+  String get deviceBlockConfirm =>
+      'It won\'t get internet until you unblock it (here or in Settings).';
 
   @override
-  String get deviceAllow => 'Allow';
+  String get deviceUnblock => 'Unblock';
 
   @override
   String get deviceBlocked => 'Blocked';
@@ -593,11 +593,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Shows an alert when the Wi-Fi has no internet.';
 
   @override
-  String get tellBlocked => 'Tell disconnected devices';
+  String get tellBlocked => 'Tell blocked devices';
 
   @override
   String get tellBlockedBody =>
-      'A phone in Receive mode sees that you disconnected it.';
+      'A phone in Receive mode sees that you blocked it.';
 
   @override
   String get noInternetHere =>
@@ -617,4 +617,15 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorVpnRevoked =>
       'Another VPN took over, so Receive mode stopped.';
+
+  @override
+  String get blockedDevicesTitle => 'Blocked devices';
+
+  @override
+  String get blockedEmpty => 'No blocked devices.';
+
+  @override
+  String blockedOn(String date) {
+    return 'Blocked on $date';
+  }
 }

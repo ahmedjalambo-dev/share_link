@@ -199,6 +199,8 @@ class ShareService : Service() {
             )
             // Give DHCP and the group info a moment before asking Wi-Fi Direct for the name.
             server.devices.onNewDevice = { mainHandler.postDelayed(::lookUpDeviceNames, NAME_LOOKUP_DELAY_MS) }
+            // Devices blocked in earlier sessions stay blocked.
+            for (device in settings.blockedDevices) parseIp(device.ip)?.let(server.devices::block)
             var error: IOException? = null
             for (attempt in 1..BIND_ATTEMPTS) {
                 try {
@@ -417,11 +419,29 @@ class ShareService : Service() {
         }
     }
 
-    /** Names devices from the Wi-Fi Direct group's client list (Android 15+ knows their IPs). */
+    /**
+     * Names devices from the Wi-Fi Direct group's client list and learns their MACs (Android 15+
+     * knows their IPs), so a blocked phone stays blocked on a new IP and a phone that got a
+     * blocked phone's old IP isn't blocked by mistake.
+     */
     private fun lookUpDeviceNames() {
         val server = proxy ?: return
-        wifiDirect.requestClientNames { names ->
-            names.forEach { (address, name) -> server.devices.nameDevice(address, name, NameSource.WIFI_DIRECT) }
+        wifiDirect.requestClients { clients ->
+            var blocked = settings.blockedDevices
+            val before = blocked
+            for ((address, client) in clients) {
+                server.devices.nameDevice(address, client.name, NameSource.WIFI_DIRECT)
+                val mac = client.mac ?: continue
+                server.devices.setMac(address, mac)
+                val ip = address.hostAddress ?: continue
+                when (reconcileBlock(ip, mac, blocked)) {
+                    BlockChange.BLOCK -> server.devices.block(address)
+                    BlockChange.UNBLOCK -> server.devices.unblock(address)
+                    BlockChange.NONE -> {}
+                }
+                blocked = learnMac(blocked, ip, mac)
+            }
+            if (blocked != before) settings.saveBlockedDevices(blocked)
         }
     }
 
@@ -632,22 +652,46 @@ class ShareService : Service() {
         @Volatile
         private var runningProxy: ProxyServer? = null
 
-        /** Blocks or allows a device; false if sharing isn't running or [address] isn't an IP. */
-        fun setDeviceBlocked(address: String, blocked: Boolean): Boolean {
-            val server = runningProxy ?: return false
-            // Only numeric addresses, so this never does a DNS lookup.
-            if (!address.matches(Regex("[0-9a-fA-F:.]+"))) return false
-            val ip = try {
-                InetAddress.getByName(address)
-            } catch (e: IOException) {
-                return false
+        /**
+         * Blocks a device for good (saved, so it stays blocked in later sessions) or unblocks it.
+         * Blocking needs sharing to be running; unblocking also works while it's off.
+         * Returns false if [address] isn't an IP, or for a block while sharing is off.
+         */
+        fun setDeviceBlocked(context: Context, address: String, blocked: Boolean): Boolean {
+            val ip = parseIp(address) ?: return false
+            val settings = ShareSettings(context)
+            val server = runningProxy
+            if (blocked) {
+                server ?: return false
+                val device = ShareState.current.devices.firstOrNull { it.address == address }
+                settings.addBlocked(
+                    BlockedDevice(
+                        ip = address,
+                        mac = device?.mac,
+                        name = device?.nickname ?: device?.name,
+                        blockedAt = System.currentTimeMillis(),
+                    ),
+                )
+                server.devices.block(ip)
+            } else {
+                settings.removeBlocked(address)
+                server?.devices?.unblock(ip)
             }
-            if (blocked) server.devices.block(ip) else server.devices.unblock(ip)
             // Show it right away instead of on the next stats tick.
             ShareState.update { state ->
                 state.copy(devices = state.devices.map { if (it.address == address) it.copy(blocked = blocked) else it })
             }
             return true
+        }
+
+        /** A numeric IP, or null; never does a DNS lookup. */
+        private fun parseIp(address: String): InetAddress? {
+            if (!address.matches(Regex("[0-9a-fA-F:.]+"))) return null
+            return try {
+                InetAddress.getByName(address)
+            } catch (e: IOException) {
+                null
+            }
         }
 
         fun start(context: Context) {

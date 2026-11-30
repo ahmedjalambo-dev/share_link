@@ -3,6 +3,7 @@ package com.example.share_link
 import android.content.Context
 import android.os.Build
 import androidx.core.content.edit
+import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
 import java.security.SecureRandom
@@ -89,6 +90,7 @@ class ShareSettings(context: Context) {
         "themeMode" to themeMode,
         "noInternetAlert" to noInternetAlert,
         "tellBlockedDevices" to tellBlockedDevices,
+        "blockedCount" to blockedDevices.size,
         "mode" to mode,
         "clientPort" to clientPort,
         "clientSsid" to clientSsid,
@@ -112,6 +114,45 @@ class ShareSettings(context: Context) {
         }
         return null
     }
+
+    /** Devices blocked from the devices list; they stay blocked across sessions (see BlockList.kt). */
+    val blockedDevices: List<BlockedDevice>
+        get() {
+            val json = prefs.getString(KEY_BLOCKED_DEVICES, null) ?: return emptyList()
+            return try {
+                val array = JSONArray(json)
+                (0 until array.length()).map { i ->
+                    val item = array.getJSONObject(i)
+                    BlockedDevice(
+                        ip = item.getString("ip"),
+                        mac = item.optString("mac").takeIf { it.isNotEmpty() },
+                        name = item.optString("name").takeIf { it.isNotEmpty() },
+                        blockedAt = item.optLong("blockedAt"),
+                    )
+                }
+            } catch (e: JSONException) {
+                emptyList()
+            }
+        }
+
+    fun saveBlockedDevices(devices: List<BlockedDevice>) {
+        val array = JSONArray()
+        for (device in devices) {
+            array.put(
+                JSONObject()
+                    .put("ip", device.ip)
+                    .put("mac", device.mac ?: "")
+                    .put("name", device.name ?: "")
+                    .put("blockedAt", device.blockedAt),
+            )
+        }
+        prefs.edit { putString(KEY_BLOCKED_DEVICES, array.toString()) }
+    }
+
+    fun addBlocked(device: BlockedDevice) =
+        saveBlockedDevices(withBlocked(blockedDevices, device, MAX_BLOCKED))
+
+    fun removeBlocked(ip: String) = saveBlockedDevices(withoutBlocked(blockedDevices, ip))
 
     /** Validates and stores Phone B's connection details. Returns an error code, or null on success. */
     fun saveClient(port: Int, ssid: String, passphrase: String, autoJoin: Boolean): String? {
@@ -187,6 +228,8 @@ class ShareSettings(context: Context) {
         private const val KEY_DEVICE_NICKNAMES = "device_nicknames"
         private const val MAX_NICKNAME_LENGTH = 40
         private const val MAX_NICKNAMES = 50
+        private const val KEY_BLOCKED_DEVICES = "blocked_devices"
+        private const val MAX_BLOCKED = 100
         private const val KEY_NO_INTERNET_ALERT = "no_internet_alert"
         private const val KEY_TELL_BLOCKED = "tell_blocked_devices"
         const val MODE_SHARE = "share"

@@ -12,34 +12,30 @@ import android.service.quicksettings.TileService
 import android.util.Log
 
 /**
- * Quick Settings tile. Follows the app's mode: in Share mode it starts/stops sharing (Phone A),
- * in Connect mode it connects/disconnects (Phone B). Uses the same checks as the app
- * ([AppActions]); when something stops a start, it opens the app, which shows the problem.
+ * Quick Settings tile that starts/stops sharing. Uses the same checks as the app ([AppActions]);
+ * when something stops a start, it opens the app, which shows the problem.
  */
 class ShareTileService : TileService() {
 
     private val mainHandler = Handler(Looper.getMainLooper())
 
-    // Services update the states from any thread; the tile is only touched on the main thread.
+    // The service updates the state from any thread; the tile is only touched on the main thread.
     private val shareListener: (ShareSnapshot) -> Unit = { mainHandler.post(::refresh) }
-    private val clientListener: (ClientSnapshot) -> Unit = { mainHandler.post(::refresh) }
 
     override fun onStartListening() {
         super.onStartListening()
         ShareState.addListener(shareListener)
-        ClientState.addListener(clientListener)
         refresh()
     }
 
     override fun onStopListening() {
         ShareState.removeListener(shareListener)
-        ClientState.removeListener(clientListener)
         super.onStopListening()
     }
 
     override fun onClick() {
         super.onClick()
-        val status = currentStatus()
+        val status = tileStatus(ShareState.current.status)
         when {
             // Stopping is always allowed, even on the lock screen.
             status.isActive -> stop()
@@ -51,14 +47,9 @@ class ShareTileService : TileService() {
         }
     }
 
-    private fun isConnectMode() = ShareSettings(this).mode == ShareSettings.MODE_CONNECT
-
-    private fun currentStatus() =
-        tileStatus(ShareSettings(this).mode, ShareState.current.status, ClientState.current.status)
-
     private fun start() {
         val started = try {
-            if (isConnectMode()) AppActions.connectClient(this) else AppActions.startSharing(this)
+            AppActions.startSharing(this)
         } catch (e: IllegalStateException) {
             // Android refused to start a service from here (includes
             // ForegroundServiceStartNotAllowedException); the app can start it.
@@ -70,11 +61,11 @@ class ShareTileService : TileService() {
     }
 
     private fun stop() {
-        if (isConnectMode()) AppActions.disconnectClient(this) else AppActions.stopSharing(this)
+        AppActions.stopSharing(this)
         refresh()
     }
 
-    /** Collapses the shade and opens the app (in its saved mode, showing any error). */
+    /** Collapses the shade and opens the app, which shows any error. */
     @SuppressLint("StartActivityAndCollapseDeprecated")
     private fun openApp() {
         val intent = Intent(this, MainActivity::class.java)
@@ -90,30 +81,18 @@ class ShareTileService : TileService() {
 
     private fun refresh() {
         val tile = qsTile ?: return
-        val mode = ShareSettings(this).mode
-        val status = tileStatus(mode, ShareState.current.status, ClientState.current.status)
+        val status = tileStatus(ShareState.current.status)
         tile.state = if (status.isActive) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
-        tile.label = getString(labelFor(mode))
-        tile.icon = Icon.createWithResource(this, iconFor(mode))
+        tile.label = getString(R.string.tile_share)
+        tile.icon = Icon.createWithResource(this, R.drawable.ic_stat_share)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) tile.subtitle = getString(subtitleFor(status))
         tile.updateTile()
     }
 
-    companion object {
-        fun labelFor(mode: String) =
-            if (mode == ShareSettings.MODE_CONNECT) R.string.tile_connect else R.string.tile_share
-
-        fun iconFor(mode: String) =
-            if (mode == ShareSettings.MODE_CONNECT) R.drawable.ic_tile_connect else R.drawable.ic_stat_share
-
-        private fun subtitleFor(status: TileStatus) = when (status) {
-            TileStatus.OFF -> R.string.tile_off
-            TileStatus.STARTING -> R.string.tile_starting
-            TileStatus.SHARING -> R.string.tile_sharing
-            TileStatus.CONNECTING -> R.string.tile_connecting
-            TileStatus.CONNECTED -> R.string.tile_connected
-            TileStatus.RECONNECTING -> R.string.tile_reconnecting
-            TileStatus.ERROR -> R.string.tile_error
-        }
+    private fun subtitleFor(status: TileStatus) = when (status) {
+        TileStatus.OFF -> R.string.tile_off
+        TileStatus.STARTING -> R.string.tile_starting
+        TileStatus.SHARING -> R.string.tile_sharing
+        TileStatus.ERROR -> R.string.tile_error
     }
 }

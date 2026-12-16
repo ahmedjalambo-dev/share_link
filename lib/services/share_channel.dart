@@ -1,7 +1,6 @@
 import 'package:flutter/services.dart';
 
 import '../models/blocked_device.dart';
-import '../models/client_status.dart';
 import '../models/share_settings.dart';
 import '../models/share_status.dart';
 
@@ -29,7 +28,6 @@ class PermissionResult {
 class ShareChannel {
   static const _control = MethodChannel('share_link/control');
   static const _status = EventChannel('share_link/status');
-  static const _clientStatus = EventChannel('share_link/client_status');
 
   static final Stream<ShareStatus> statusStream = _status
       .receiveBroadcastStream()
@@ -104,9 +102,6 @@ class ShareChannel {
   static Future<void> setNoInternetAlert(bool enabled) =>
       _control.invokeMethod<void>('setNoInternetAlert', {'enabled': enabled});
 
-  static Future<void> setTellBlockedDevices(bool enabled) => _control
-      .invokeMethod<void>('setTellBlockedDevices', {'enabled': enabled});
-
   static Future<void> setThemeMode(String themeMode) =>
       _control.invokeMethod<void>('setThemeMode', {'themeMode': themeMode});
 
@@ -126,49 +121,12 @@ class ShareChannel {
   static Future<void> requestIgnoreBatteryOptimizations() =>
       _control.invokeMethod<void>('requestIgnoreBatteryOptimizations');
 
-  // Client mode (Phone B)
-
-  static Future<ClientStatus> getClientStatus() async {
-    final map = await _control.invokeMapMethod<Object?, Object?>(
-      'getClientStatus',
-    );
-    return map == null ? ClientStatus.disconnected : ClientStatus.fromMap(map);
-  }
-
-  static final Stream<ClientStatus> clientStatusStream = _clientStatus
-      .receiveBroadcastStream()
-      .map((event) => ClientStatus.fromMap(event as Map<Object?, Object?>));
-
-  /// Shows Android's VPN "Connection request" dialog if needed; true when allowed.
-  static Future<bool> prepareVpn() async =>
-      await _control.invokeMethod<bool>('prepareVpn') ?? false;
-
-  /// Saves the connection details and starts client mode. Returns false if a
-  /// pre-check failed (the reason arrives on [clientStatusStream]); throws a
-  /// [PlatformException] with a settings error code if a value is invalid.
-  static Future<bool> connectClient({
-    required int port,
-    required String ssid,
-    required String passphrase,
-    required bool autoJoin,
-  }) async =>
-      await _control.invokeMethod<bool>('connectClient', {
-        'port': port,
-        'ssid': ssid,
-        'passphrase': passphrase,
-        'autoJoin': autoJoin,
-      }) ??
-      false;
-
   /// Android 13+ prompt to add the Quick Settings tile. Returns `added`,
   /// `alreadyAdded`, `notAdded`, `error` or `unsupported` (below Android 13).
   static Future<String> requestAddTile() async =>
       await _control.invokeMethod<String>('requestAddTile') ?? 'error';
 
-  static Future<void> disconnectClient() =>
-      _control.invokeMethod<void>('disconnectClient');
-
-  // Devices list (Phone A)
+  // Devices list
 
   /// Blocks a device for good (it stays blocked in later sessions) or unblocks
   /// it. Returns false for a block while sharing isn't running.

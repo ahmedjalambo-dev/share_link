@@ -25,8 +25,6 @@ android {
         versionName = flutter.versionName
     }
 
-    // libhev-socks5-tunnel.so (client mode) is prebuilt into src/main/jniLibs by
-    // src/main/jni/build-tun2socks.sh: the Flutter plugin already owns externalNativeBuild.
 
     buildTypes {
         release {

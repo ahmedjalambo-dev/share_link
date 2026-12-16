@@ -120,8 +120,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get qrTitle => 'امسح للانضمام';
 
   @override
-  String get qrCaption =>
-      'امسحه بشير لينك على الهاتف الآخر للاتصال بخطوة واحدة.';
+  String get qrCaption => 'امسحه بكاميرا الهاتف الآخر للانضمام إلى الشبكة.';
 
   @override
   String guideStep1(String ssid) {
@@ -146,7 +145,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get guideStep5 => 'إذا ظهر \"لا يوجد إنترنت\"، ابقَ متصلًا.';
 
   @override
-  String get guideNote => 'واتساب والمكالمات تحتاج شير لينك على الهاتف الآخر.';
+  String get guideNote =>
+      'المتصفحات ومعظم التطبيقات تستخدم البروكسي اليدوي، ولتيليجرام إعداد SOCKS5 خاص. المكالمات لا تمر عبر البروكسي.';
 
   @override
   String get settingsTitle => 'الإعدادات';
@@ -232,135 +232,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get errorInvalidPort => 'استخدم منفذًا بين 1024 و65535.';
 
   @override
-  String get modeShare => 'مشاركة الواي فاي';
-
-  @override
-  String get modeConnect => 'اتصال';
-
-  @override
-  String get connect => 'اتصال';
-
-  @override
-  String get disconnect => 'قطع الاتصال';
-
-  @override
-  String get clientDisconnected => 'غير متصل';
-
-  @override
-  String get clientConnecting => 'جارٍ الاتصال…';
-
-  @override
-  String get clientConnected => 'متصل';
-
-  @override
-  String get clientPhoneA => 'الهاتف المُشارِك';
-
-  @override
-  String get clientPortHelper =>
-      'كما يظهر على الهاتف المُشارِك (الافتراضي 8282)';
-
-  @override
-  String get clientStepsTitle => 'استقبال الإنترنت من الهاتف المُشارِك';
-
-  @override
-  String get clientStep1 => 'انضم إلى شبكة \"DIRECT-…\" من إعدادات الواي فاي.';
-
-  @override
-  String get clientStep2 => 'إذا كان على الشبكة بروكسي يدوي، فاجعله \"بلا\".';
-
-  @override
-  String get clientStep3 => 'اضغط اتصال ووافق على طلب VPN.';
-
-  @override
-  String get clientBankNote =>
-      'بعض تطبيقات البنوك لا تعمل مع أي VPN، وهذا قرار البنك.';
-
-  @override
-  String get errorVpnDenied => 'لم يُمنح إذن VPN. اضغط اتصال واختر موافق.';
-
-  @override
-  String get errorNotOnDirect => 'انضم أولًا إلى شبكة \"DIRECT-…\" المُشارَكة.';
-
-  @override
-  String get errorHostUnreachable =>
-      'تعذّر الوصول إلى الهاتف المُشارِك. تأكد أن المشاركة تعمل.';
-
-  @override
-  String get errorVpnFailed => 'تعذّر تشغيل نفق VPN.';
-
-  @override
-  String get errorConnectionLost =>
-      'انقطع الاتصال. انضم إلى الشبكة مجددًا ثم اتصل.';
-
-  @override
-  String get clientNetworkTitle => 'الشبكة المُشارَكة';
-
-  @override
-  String get clientAutoJoin => 'الانضمام تلقائيًا';
-
-  @override
-  String get clientAutoJoinHelp =>
-      'ينضم إلى الشبكة عند الاتصال ويغادرها عند قطعه.';
-
-  @override
-  String get clientSsidHintAny => 'اختياري. اتركه فارغًا لتختار من قائمة.';
-
-  @override
-  String get clientSsidHintExact => 'كما يظهر على الهاتف المُشارِك تمامًا.';
-
-  @override
-  String get clientJoining => 'جارٍ الانضمام إلى الشبكة…';
-
-  @override
-  String get clientAutoStep1 =>
-      'أدخل كلمة المرور الظاهرة على الهاتف المُشارِك، أو امسح رمز QR.';
-
-  @override
-  String get clientAutoStep2 => 'اضغط اتصال ووافق على الطلبات.';
-
-  @override
-  String get errorJoinFailed =>
-      'تعذّر الانضمام. تأكد أن المشاركة تعمل وأن كلمة المرور صحيحة.';
-
-  @override
-  String clientReconnecting(int attempt) {
-    return 'جارٍ إعادة الاتصال… (المحاولة $attempt)';
-  }
-
-  @override
-  String get clientReconnectingHelp =>
-      'تعذّر الوصول إلى الهاتف المُشارِك. تتم إعادة المحاولة تلقائيًا.';
-
-  @override
-  String get scanQr => 'امسح رمز QR';
-
-  @override
-  String get scanTitle => 'امسح رمز QR';
-
-  @override
-  String get scanHint => 'وجّه الكاميرا نحو رمز QR على الهاتف المُشارِك.';
-
-  @override
-  String get scanFromPhoto => 'اختر صورة';
-
-  @override
-  String get scanTorch => 'الفلاش';
-
-  @override
-  String get scanNotShareLink => 'هذا ليس رمز QR من شير لينك.';
-
-  @override
-  String get scanNoCodeInImage => 'لم يُعثر على رمز QR في هذه الصورة.';
-
-  @override
-  String get scanCameraDenied =>
-      'اسمح بالكاميرا من إعدادات التطبيق، أو اختر صورة.';
-
-  @override
-  String get scanCameraUnavailable =>
-      'الكاميرا غير متاحة. اختر صورة بدلًا منها.';
-
-  @override
   String get sectionTile => 'مربع الإعدادات السريعة';
 
   @override
@@ -380,9 +251,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tileNotAdded => 'لم تتم إضافة المربع.';
 
   @override
-  String get errorSetupNeeded => 'أدخل كلمة المرور أو امسح رمز QR أولًا.';
-
-  @override
   String get guideTelegramTitle => 'تيليجرام';
 
   @override
@@ -400,7 +268,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get guideNoteWithWhatsApp =>
-      'للمكالمات، ثبّت شير لينك على الهاتف الآخر.';
+      'المتصفحات ومعظم التطبيقات تستخدم البروكسي اليدوي، ولتيليجرام وواتساب إعدادات بروكسي خاصة. المكالمات لا تمر عبر البروكسي.';
 
   @override
   String get guideDnsTitle => 'إذا قال تطبيق إنه غير متصل';
@@ -417,40 +285,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get navConnect => 'توصيل جهاز';
 
   @override
-  String get receiveTitle => 'استقبال الإنترنت';
-
-  @override
-  String get receiveCardTitle => 'الأفضل: شير لينك على الهاتفين';
-
-  @override
-  String get receiveCardBody => 'تعمل كل التطبيقات، ومنها المكالمات.';
-
-  @override
-  String get receiveButton => 'استقبال الإنترنت على هذا الهاتف';
-
-  @override
-  String get receivingBanner => 'هذا الهاتف يستقبل الإنترنت';
-
-  @override
-  String get open => 'فتح';
-
-  @override
-  String get stopReceivingFirst => 'اقطع اتصال وضع الاستقبال أولًا.';
-
-  @override
-  String get stopSharingFirst => 'أوقف المشاركة على هذا الهاتف أولًا.';
-
-  @override
   String get showQr => 'رمز QR';
 
   @override
   String get howToConnect => 'طريقة الاتصال';
-
-  @override
-  String get withoutAppTitle => 'بدون تثبيت التطبيق';
-
-  @override
-  String get withoutAppSubtitle => 'تعمل على أي هاتف، ومنه الآيفون.';
 
   @override
   String get guideProxyTitle => 'الواي فاي + بروكسي يدوي';
@@ -575,29 +413,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get noInternetAlertBody =>
-      'يظهر تنبيه عندما يكون الواي فاي بلا إنترنت.';
-
-  @override
-  String get tellBlocked => 'إخبار الجهاز المحظور';
-
-  @override
-  String get tellBlockedBody => 'يرى الجهاز في وضع الاستقبال أنك حظرته.';
+      'يظهر تنبيه عندما يكون الواي فاي على هذا الهاتف بلا إنترنت.';
 
   @override
   String get noInternetHere => 'الواي فاي متصل لكن ما فيه إنترنت الآن.';
-
-  @override
-  String get phoneANoInternet => 'الهاتف المُشارِك ما عنده إنترنت الآن.';
-
-  @override
-  String get clientBlocked => 'أوقف الهاتف المُشارِك الإنترنت عن هذا الهاتف.';
-
-  @override
-  String get errorGaveUp =>
-      'تعذّر الوصول للهاتف المُشارِك 10 دقائق، فرجع هذا الهاتف لإنترنته العادي.';
-
-  @override
-  String get errorVpnRevoked => 'شغّلت VPN آخر، فتوقف وضع الاستقبال.';
 
   @override
   String get channelMismatch =>
@@ -631,4 +450,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String blockedOn(String date) {
     return 'حُظر في $date';
   }
+
+  @override
+  String get waysTitle => 'طرق الاتصال';
+
+  @override
+  String get waysSubtitle => 'تعمل على أي هاتف، ومنه الآيفون.';
 }

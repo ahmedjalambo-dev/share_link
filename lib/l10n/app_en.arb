@@ -42,7 +42,7 @@
   "openLocationSettings": "Location settings",
   "openWifiSettings": "Wi-Fi settings",
   "qrTitle": "Scan to join",
-  "qrCaption": "Scan it with Share Link on the other phone to connect in one step.",
+  "qrCaption": "Scan it with the other phone's camera to join the network.",
   "guideStep1": "Join \"{ssid}\" in Wi-Fi settings, or scan the QR code.",
   "@guideStep1": {
     "placeholders": {
@@ -72,7 +72,7 @@
     }
   },
   "guideStep5": "If it says \"No internet\", stay connected anyway.",
-  "guideNote": "WhatsApp and calls need Share Link on the other phone.",
+  "guideNote": "Browsers and most apps use the manual proxy, and Telegram has its own SOCKS5 setting. Calls don't go through the proxy.",
   "settingsTitle": "Settings",
   "sectionNetwork": "Wi-Fi Direct network",
   "networkNameHelper": "Full name: {fullName}",
@@ -106,59 +106,12 @@
   "errorNameTooLong": "The name is too long.",
   "errorInvalidPassword": "Use 8–63 English letters, numbers or symbols.",
   "errorInvalidPort": "Use a port between 1024 and 65535.",
-  "modeShare": "Share Wi-Fi",
-  "modeConnect": "Connect",
-  "connect": "CONNECT",
-  "disconnect": "DISCONNECT",
-  "clientDisconnected": "Disconnected",
-  "clientConnecting": "Connecting…",
-  "clientConnected": "Connected",
-  "clientPhoneA": "Sharing phone",
-  "clientPortHelper": "As shown on the sharing phone (default 8282)",
-  "clientStepsTitle": "Get internet from the sharing phone",
-  "clientStep1": "Join the \"DIRECT-…\" network in Wi-Fi settings.",
-  "clientStep2": "If that network has a manual proxy, set it to None.",
-  "clientStep3": "Tap CONNECT and accept the VPN request.",
-  "clientBankNote": "Some bank apps won't open while a VPN is on. That's the bank's choice.",
-  "errorVpnDenied": "VPN not allowed. Tap CONNECT and choose OK.",
-  "errorNotOnDirect": "Join the shared \"DIRECT-…\" network first.",
-  "errorHostUnreachable": "Can't reach the sharing phone. Make sure sharing is on.",
-  "errorVpnFailed": "Could not start the VPN tunnel.",
-  "errorConnectionLost": "Connection lost. Rejoin the network and connect again.",
-  "clientNetworkTitle": "Shared network",
-  "clientAutoJoin": "Join automatically",
-  "clientAutoJoinHelp": "Joins the network when you connect and leaves it when you disconnect.",
-  "clientSsidHintAny": "Optional. Leave empty to pick from a list.",
-  "clientSsidHintExact": "Exactly as shown on the sharing phone.",
-  "clientJoining": "Joining the network…",
-  "clientAutoStep1": "Enter the password shown on the sharing phone, or scan its QR code.",
-  "clientAutoStep2": "Tap CONNECT and accept the requests.",
-  "errorJoinFailed": "Couldn't join. Make sure sharing is on and the password is right.",
-  "clientReconnecting": "Reconnecting… (attempt {attempt})",
-  "@clientReconnecting": {
-    "placeholders": {
-      "attempt": {
-        "type": "int"
-      }
-    }
-  },
-  "clientReconnectingHelp": "Can't reach the sharing phone. Retrying automatically.",
-  "scanQr": "Scan QR code",
-  "scanTitle": "Scan QR code",
-  "scanHint": "Point the camera at the QR code on the sharing phone.",
-  "scanFromPhoto": "Choose a photo",
-  "scanTorch": "Flashlight",
-  "scanNotShareLink": "This isn't a Share Link QR code.",
-  "scanNoCodeInImage": "No QR code found in this picture.",
-  "scanCameraDenied": "Allow the camera in the app settings, or choose a photo.",
-  "scanCameraUnavailable": "The camera isn't available. Choose a photo instead.",
   "sectionTile": "Quick Settings tile",
   "tileAddButton": "Add Quick Settings tile",
   "tileAddHint": "Open Quick Settings, tap the pencil, and drag the Share Link tile in.",
   "tileAdded": "Tile added.",
   "tileAlreadyAdded": "The tile is already added.",
   "tileNotAdded": "The tile wasn't added.",
-  "errorSetupNeeded": "Enter the password or scan the QR code first.",
   "guideTelegramTitle": "Telegram",
   "guideTelegram": "Settings → Data and Storage → Proxy Settings → Add Proxy → SOCKS5, with server {host} and port {port}.",
   "@guideTelegram": {
@@ -180,7 +133,7 @@
       }
     }
   },
-  "guideNoteWithWhatsApp": "For calls, install Share Link on the other phone.",
+  "guideNoteWithWhatsApp": "Browsers and most apps use the manual proxy, and Telegram and WhatsApp have their own proxy settings. Calls don't go through the proxy.",
   "guideDnsTitle": "If an app says it isn't connected",
   "guideDnsTip": "In this network's Wi-Fi settings, set DNS to Manual: keep {host} and add 1.1.1.1. On iPhone: Wi-Fi → ⓘ → Configure DNS.",
   "@guideDnsTip": {
@@ -192,18 +145,8 @@
   },
   "navHome": "Home",
   "navConnect": "Connect a device",
-  "receiveTitle": "Receive internet",
-  "receiveCardTitle": "Best: Share Link on both phones",
-  "receiveCardBody": "Every app works, including calls.",
-  "receiveButton": "Receive internet on this phone",
-  "receivingBanner": "This phone is receiving internet",
-  "open": "Open",
-  "stopReceivingFirst": "Disconnect Receive mode first.",
-  "stopSharingFirst": "Stop sharing on this phone first.",
   "showQr": "QR code",
   "howToConnect": "How to connect",
-  "withoutAppTitle": "Without installing the app",
-  "withoutAppSubtitle": "Works on any phone, including iPhone.",
   "guideProxyTitle": "Wi-Fi + manual proxy",
   "guideProxySubtitle": "Browsers and most apps",
   "guideTelegramSubtitle": "SOCKS5 proxy in Telegram's settings",
@@ -250,14 +193,8 @@
   "networkRecovering": "Restarting the network… The other phones rejoin by themselves.",
   "sectionAlerts": "Alerts",
   "noInternetAlert": "Alert when there's no internet",
-  "noInternetAlertBody": "Shows an alert when the Wi-Fi has no internet.",
-  "tellBlocked": "Tell blocked devices",
-  "tellBlockedBody": "A phone in Receive mode sees that you blocked it.",
+  "noInternetAlertBody": "Shows an alert when this phone's Wi-Fi has no internet.",
   "noInternetHere": "The Wi-Fi is connected but has no internet right now.",
-  "phoneANoInternet": "The sharing phone has no internet right now.",
-  "clientBlocked": "The sharing phone cut off this phone's internet.",
-  "errorGaveUp": "Couldn't reach the sharing phone for 10 minutes, so this phone is back on its own internet.",
-  "errorVpnRevoked": "Another VPN took over, so Receive mode stopped.",
   "channelMismatch": "The network is on another channel than your Wi-Fi, which slows this phone's internet.",
   "bandOtherHint": "May slow this phone's internet if your Wi-Fi is on the other band.",
   "errorSubnetConflict": "Your Wi-Fi uses the same addresses as Wi-Fi Direct (192.168.49.x), so it can't be shared. Change the router's addresses.",
@@ -273,5 +210,7 @@
         "type": "String"
       }
     }
-  }
+  },
+  "waysTitle": "Ways to connect",
+  "waysSubtitle": "Works on any phone, including iPhone."
 }

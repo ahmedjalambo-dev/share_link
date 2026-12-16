@@ -22,7 +22,6 @@ class SharePanel extends StatefulWidget {
     required this.onShowGuide,
     required this.onOpenSettings,
     this.noInternetAlert = true,
-    this.receiving = false,
   });
 
   /// Switches to the Connect a device tab.
@@ -33,9 +32,6 @@ class SharePanel extends StatefulWidget {
 
   /// Show the "Wi-Fi has no internet" alert (a setting).
   final bool noInternetAlert;
-
-  /// Receive mode is active on this phone; sharing can't start until it's disconnected.
-  final bool receiving;
 
   @override
   State<SharePanel> createState() => _SharePanelState();
@@ -66,10 +62,6 @@ class _SharePanelState extends State<SharePanel> {
     try {
       if (_status.isActive) {
         await ShareChannel.stop();
-        return;
-      }
-      if (widget.receiving) {
-        _showSnack(AppLocalizations.of(context).stopReceivingFirst);
         return;
       }
       final permissions = await ShareChannel.requestPermissions();

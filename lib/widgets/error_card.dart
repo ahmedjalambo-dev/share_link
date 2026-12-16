@@ -18,9 +18,7 @@ class ErrorCard extends StatelessWidget {
         ErrorCode.permissionDenied => (l.openAppSettings, 'app'),
         ErrorCode.locationDisabled => (l.openLocationSettings, 'location'),
         ErrorCode.wifiDisabled ||
-        ErrorCode.wifiNotConnected ||
-        ErrorCode.notOnDirectNetwork ||
-        ErrorCode.joinFailed => (l.openWifiSettings, 'wifi'),
+        ErrorCode.wifiNotConnected => (l.openWifiSettings, 'wifi'),
         _ => null,
       };
 

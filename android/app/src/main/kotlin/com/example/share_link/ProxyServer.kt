@@ -25,7 +25,7 @@ import java.util.concurrent.atomic.AtomicLong
 
 /**
  * Proxy on a single port. The first byte picks the protocol:
- * - 0x05 → SOCKS5 ([Socks5Handler]): CONNECT and UDP ASSOCIATE, used by client mode on Phone B.
+ * - 0x05 → SOCKS5 ([Socks5Handler]): CONNECT and UDP ASSOCIATE, e.g. Telegram's own proxy setting.
  * - anything else → HTTP ([HttpProxyHandler]): plain requests and CONNECT, for a manual Wi-Fi proxy.
  *
  * One thread per client plus one pump thread per tunnel. Outgoing sockets and DNS go through
@@ -36,12 +36,6 @@ class ProxyServer(
     internal val upstreamNetwork: () -> Network?,
     /** DNS server of the Wi-Fi network; UDP DNS queries from clients are redirected to it. */
     internal val upstreamDns: () -> InetAddress? = { null },
-    /** This phone's Wi-Fi Direct network name, served to Phone B at [PHONE_A_INFO_PATH]. */
-    internal val networkName: () -> String? = { null },
-    /** This phone's Wi-Fi currently reaches the internet; told to Phone B at [PHONE_A_INFO_PATH]. */
-    internal val upstreamHasInternet: () -> Boolean = { true },
-    /** Blocked devices may still ask [PHONE_A_INFO_PATH], which then tells them they're blocked. */
-    private val tellBlocked: () -> Boolean = { false },
 ) {
     val activeConnections = AtomicInteger()
     val bytesUp = AtomicLong()
@@ -88,7 +82,7 @@ class ProxyServer(
         val server = bindServer(bindAddress, port)
         serverSocket = server
         running = true
-        executor.execute { acceptLoop(server, admitBlocked = true, ::handleClient) }
+        executor.execute { acceptLoop(server, ::handleClient) }
         Log.i(TAG, "Proxy listening on ${bindAddress.hostAddress}:$port")
     }
 
@@ -115,7 +109,7 @@ class ProxyServer(
         serverSocket = null
         val server = bindServer(bindAddress, port)
         serverSocket = server
-        executor.execute { acceptLoop(server, admitBlocked = true, ::handleClient) }
+        executor.execute { acceptLoop(server, ::handleClient) }
         relayServers.forEach(::closeQuietly)
         relayServers.clear()
         for (relay in relays) {
@@ -131,7 +125,7 @@ class ProxyServer(
     private fun listenRelay(bindAddress: InetAddress, relay: Relay) {
         val server = bindServer(bindAddress, relay.listenPort)
         relayServers.add(server)
-        executor.execute { acceptLoop(server, admitBlocked = false) { client -> handleRelay(client, relay.targetHost, relay.targetPort) } }
+        executor.execute { acceptLoop(server) { client -> handleRelay(client, relay.targetHost, relay.targetPort) } }
         Log.i(TAG, "Relay ${bindAddress.hostAddress}:${relay.listenPort} → ${relay.targetHost}:${relay.targetPort}")
     }
 
@@ -183,8 +177,7 @@ class ProxyServer(
         upstreamConnections.remove(connection)
     }
 
-    /** [admitBlocked]: blocked devices get through to [handler] when [tellBlocked] (only the main port). */
-    private fun acceptLoop(server: ServerSocket, admitBlocked: Boolean, handler: (Socket) -> Unit) {
+    private fun acceptLoop(server: ServerSocket, handler: (Socket) -> Unit) {
         while (running) {
             val client = try {
                 server.accept()
@@ -192,7 +185,7 @@ class ProxyServer(
                 if (running) Log.w(TAG, "accept failed", e)
                 break
             }
-            val refused = devices.isBlocked(client.inetAddress) && !(admitBlocked && tellBlocked())
+            val refused = devices.isBlocked(client.inetAddress)
             // Keep a blocked device in the list (greyed) even if it never got a connection through.
             if (refused) devices.touch(client.inetAddress)
             if (refused || activeConnections.get() >= MAX_CONNECTIONS) {
@@ -234,9 +227,7 @@ class ProxyServer(
     private fun handleClient(client: Socket) {
         activeConnections.incrementAndGet()
         openSockets.add(client)
-        // A blocked device only gets here to be told so; registering it would close it at once.
-        val blocked = devices.isBlocked(client.inetAddress)
-        if (!blocked) devices.opened(client.inetAddress, client)
+        devices.opened(client.inetAddress, client)
         try {
             client.soTimeout = HEADER_TIMEOUT_MS
             client.tcpNoDelay = true
@@ -245,10 +236,7 @@ class ProxyServer(
             val first = input.read()
             if (first < 0) return
             input.reset()
-            when {
-                first != SOCKS_VERSION -> http.handle(client, input, blocked)
-                !blocked -> socks.handle(client, input)
-            }
+            if (first == SOCKS_VERSION) socks.handle(client, input) else http.handle(client, input)
         } catch (e: IOException) {
             // Timeouts, resets and closes are normal for a proxy.
         } catch (e: Exception) {

@@ -1,8 +1,8 @@
 import '../l10n/app_localizations.dart';
 
-/// Error codes sent by the native side (ErrorCodes in ShareState.kt, ClientErrorCodes in ClientState.kt).
+/// Error codes sent by the native side (ErrorCodes in ShareState.kt).
 abstract final class ErrorCode {
-  // Sharing (Phone A)
+  // Sharing
   static const permissionDenied = 'permission_denied';
   static const locationDisabled = 'location_disabled';
   static const wifiDisabled = 'wifi_disabled';
@@ -15,17 +15,6 @@ abstract final class ErrorCode {
   static const proxyFailed = 'proxy_failed';
   static const wifiSubnetConflict = 'wifi_subnet_conflict';
 
-  // Client mode (Phone B)
-  static const vpnDenied = 'vpn_denied';
-  static const notOnDirectNetwork = 'not_on_direct_network';
-  static const hostUnreachable = 'host_unreachable';
-  static const vpnFailed = 'vpn_failed';
-  static const connectionLost = 'connection_lost';
-  static const joinFailed = 'join_failed';
-  static const setupNeeded = 'setup_needed';
-  static const gaveUp = 'gave_up';
-  static const vpnRevoked = 'vpn_revoked';
-
   // Settings validation
   static const invalidName = 'invalid_name';
   static const nameTooLong = 'name_too_long';
@@ -33,7 +22,7 @@ abstract final class ErrorCode {
   static const invalidPort = 'invalid_port';
 }
 
-/// Localized message for a sharing or client-mode error code.
+/// Localized message for a sharing error code.
 String shareErrorMessage(AppLocalizations l, String? code) => switch (code) {
   ErrorCode.permissionDenied => l.errorPermissionDenied,
   ErrorCode.locationDisabled => l.errorLocationDisabled,
@@ -46,15 +35,6 @@ String shareErrorMessage(AppLocalizations l, String? code) => switch (code) {
   ErrorCode.portInUse => l.errorPortInUse,
   ErrorCode.proxyFailed => l.errorProxyFailed,
   ErrorCode.wifiSubnetConflict => l.errorSubnetConflict,
-  ErrorCode.vpnDenied => l.errorVpnDenied,
-  ErrorCode.notOnDirectNetwork => l.errorNotOnDirect,
-  ErrorCode.hostUnreachable => l.errorHostUnreachable,
-  ErrorCode.vpnFailed => l.errorVpnFailed,
-  ErrorCode.connectionLost => l.errorConnectionLost,
-  ErrorCode.joinFailed => l.errorJoinFailed,
-  ErrorCode.setupNeeded => l.errorSetupNeeded,
-  ErrorCode.gaveUp => l.errorGaveUp,
-  ErrorCode.vpnRevoked => l.errorVpnRevoked,
   _ => l.errorGeneric,
 };
 

@@ -3,14 +3,12 @@ package com.example.share_link
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.StatusBarManager
-import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.graphics.drawable.Icon
-import android.net.VpnService
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -31,7 +29,6 @@ class MainActivity : FlutterActivity() {
     private lateinit var settings: ShareSettings
     private val channelDetachers = mutableListOf<() -> Unit>()
     private var pendingPermissionResult: MethodChannel.Result? = null
-    private var pendingVpnResult: MethodChannel.Result? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -40,7 +37,6 @@ class MainActivity : FlutterActivity() {
 
         MethodChannel(messenger, CONTROL_CHANNEL).setMethodCallHandler(::onMethodCall)
         stateChannel(messenger, STATUS_CHANNEL, ShareState, ShareSnapshot::toMap)
-        stateChannel(messenger, CLIENT_STATUS_CHANNEL, ClientState, ClientSnapshot::toMap)
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
@@ -126,21 +122,10 @@ class MainActivity : FlutterActivity() {
                 settings.noInternetAlert = call.argument<Boolean>("enabled") == true
                 result.success(null)
             }
-            "setTellBlockedDevices" -> {
-                settings.tellBlockedDevices = call.argument<Boolean>("enabled") == true
-                result.success(null)
-            }
             "getAppInfo" -> result.success(appInfo())
             "isIgnoringBatteryOptimizations" -> result.success(isIgnoringBatteryOptimizations())
             "requestIgnoreBatteryOptimizations" -> {
                 requestIgnoreBatteryOptimizations()
-                result.success(null)
-            }
-            "getClientStatus" -> result.success(ClientState.current.toMap())
-            "prepareVpn" -> prepareVpn(result)
-            "connectClient" -> connectClient(call, result)
-            "disconnectClient" -> {
-                AppActions.disconnectClient(this)
                 result.success(null)
             }
             "requestAddTile" -> requestAddTile(result)
@@ -168,54 +153,6 @@ class MainActivity : FlutterActivity() {
             else -> result.notImplemented()
         }
     }
-
-    // region Client mode (Phone B)
-
-    /** Shows the system "Connection request" dialog if needed; resolves to true when the VPN is allowed. */
-    private fun prepareVpn(result: MethodChannel.Result) {
-        val intent = VpnService.prepare(this)
-        if (intent == null) {
-            result.success(true)
-            return
-        }
-        if (pendingVpnResult != null) {
-            result.error("busy", "A VPN request is already in progress", null)
-            return
-        }
-        pendingVpnResult = result
-        try {
-            startActivityForResult(intent, REQUEST_VPN)
-        } catch (e: ActivityNotFoundException) {
-            pendingVpnResult = null
-            result.success(false)
-        }
-    }
-
-    /** Saves Phone B's connection details, runs the pre-checks and starts the VPN service. */
-    private fun connectClient(call: MethodCall, result: MethodChannel.Result) {
-        val port = call.argument<Int>("port") ?: settings.clientPort
-        val autoJoin = call.argument<Boolean>("autoJoin") ?: settings.clientAutoJoin
-        val invalid = settings.saveClient(
-            port,
-            call.argument<String>("ssid") ?: settings.clientSsid,
-            call.argument<String>("passphrase") ?: settings.clientPassphrase,
-            autoJoin,
-        )
-        if (invalid != null) {
-            result.error(invalid, null, null)
-            return
-        }
-        result.success(AppActions.connectClient(this))
-    }
-
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode != REQUEST_VPN) return
-        pendingVpnResult?.success(resultCode == RESULT_OK)
-        pendingVpnResult = null
-    }
-
-    // endregion
 
     // region Permissions
 
@@ -317,11 +254,10 @@ class MainActivity : FlutterActivity() {
             result.success("unsupported")
             return
         }
-        val mode = settings.mode
         statusBar.requestAddTileService(
             ComponentName(this, ShareTileService::class.java),
-            getString(ShareTileService.labelFor(mode)),
-            Icon.createWithResource(this, ShareTileService.iconFor(mode)),
+            getString(R.string.tile_share),
+            Icon.createWithResource(this, R.drawable.ic_stat_share),
             mainExecutor,
         ) { code ->
             result.success(
@@ -351,8 +287,6 @@ class MainActivity : FlutterActivity() {
     companion object {
         private const val CONTROL_CHANNEL = "share_link/control"
         private const val STATUS_CHANNEL = "share_link/status"
-        private const val CLIENT_STATUS_CHANNEL = "share_link/client_status"
         private const val REQUEST_PERMISSIONS = 4201
-        private const val REQUEST_VPN = 4202
     }
 }

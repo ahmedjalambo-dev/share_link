@@ -147,8 +147,9 @@ class MainActivity : FlutterActivity() {
             "setDeviceBlocked" -> {
                 val address = call.argument<String>("address") ?: ""
                 val blocked = call.argument<Boolean>("blocked") == true
-                result.success(ShareService.setDeviceBlocked(address, blocked))
+                result.success(ShareService.setDeviceBlocked(this, address, blocked))
             }
+            "getBlockedDevices" -> result.success(settings.blockedDevices.map { it.toMap() })
             "renameDevice" -> {
                 val address = call.argument<String>("address") ?: ""
                 val nickname = settings.saveDeviceNickname(address, call.argument<String>("nickname") ?: "")

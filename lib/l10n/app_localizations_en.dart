@@ -550,16 +550,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deviceNicknameHelper => 'Leave empty to use its own name.';
 
   @override
-  String get deviceDisconnect => 'Disconnect';
-
-  @override
-  String get deviceDisconnectConfirm =>
-      'It loses internet until you allow it again or restart sharing.';
-
-  @override
-  String get deviceAllow => 'Allow';
-
-  @override
   String get deviceBlocked => 'Blocked';
 
   @override
@@ -593,11 +583,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Shows an alert when the Wi-Fi has no internet.';
 
   @override
-  String get tellBlocked => 'Tell disconnected devices';
+  String get tellBlocked => 'Tell blocked devices';
 
   @override
   String get tellBlockedBody =>
-      'A phone in Receive mode sees that you disconnected it.';
+      'A phone in Receive mode sees that you blocked it.';
 
   @override
   String get noInternetHere =>
@@ -629,4 +619,25 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorSubnetConflict =>
       'Your Wi-Fi uses the same addresses as Wi-Fi Direct (192.168.49.x), so it can\'t be shared. Change the router\'s addresses.';
+
+  @override
+  String get deviceBlock => 'Block';
+
+  @override
+  String get deviceBlockConfirm =>
+      'It won\'t get internet until you unblock it (here or in Settings).';
+
+  @override
+  String get deviceUnblock => 'Unblock';
+
+  @override
+  String get blockedDevicesTitle => 'Blocked devices';
+
+  @override
+  String get blockedEmpty => 'No blocked devices.';
+
+  @override
+  String blockedOn(String date) {
+    return 'Blocked on $date';
+  }
 }

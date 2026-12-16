@@ -19,6 +19,7 @@ class ShareSettingsData {
     this.band = 'auto',
     this.noInternetAlert = true,
     this.tellBlockedDevices = false,
+    this.blockedCount = 0,
   });
 
   factory ShareSettingsData.fromMap(Map<Object?, Object?> map) {
@@ -39,6 +40,7 @@ class ShareSettingsData {
       band: map['band'] as String? ?? 'auto',
       noInternetAlert: map['noInternetAlert'] != false,
       tellBlockedDevices: map['tellBlockedDevices'] == true,
+      blockedCount: map['blockedCount'] as int? ?? 0,
     );
   }
 
@@ -57,6 +59,9 @@ class ShareSettingsData {
 
   /// Sharing phone: a device cut off from the devices list sees that it's blocked.
   final bool tellBlockedDevices;
+
+  /// How many devices are blocked for good.
+  final int blockedCount;
 
   /// `system`, `en` or `ar`.
   final String language;

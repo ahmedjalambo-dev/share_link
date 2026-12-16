@@ -6,7 +6,7 @@ import '../services/share_channel.dart';
 import '../utils/format.dart';
 import 'settings_dialogs.dart';
 
-enum _DeviceAction { rename, disconnect, allow }
+enum _DeviceAction { rename, block, unblock }
 
 /// Phones using the shared internet this session, each with its data and a menu
 /// to rename it or cut it off.
@@ -80,9 +80,9 @@ class _DeviceTile extends StatelessWidget {
     switch (action) {
       case _DeviceAction.rename:
         await _rename(context);
-      case _DeviceAction.disconnect:
-        await _confirmDisconnect(context);
-      case _DeviceAction.allow:
+      case _DeviceAction.block:
+        await _confirmBlock(context);
+      case _DeviceAction.unblock:
         await ShareChannel.setDeviceBlocked(device.address, false);
     }
   }
@@ -101,13 +101,13 @@ class _DeviceTile extends StatelessWidget {
     if (value != null) await ShareChannel.renameDevice(device.address, value);
   }
 
-  Future<void> _confirmDisconnect(BuildContext context) async {
+  Future<void> _confirmBlock(BuildContext context) async {
     final l = AppLocalizations.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(device.displayName ?? device.address),
-        content: Text(l.deviceDisconnectConfirm),
+        content: Text(l.deviceBlockConfirm),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
@@ -115,7 +115,7 @@ class _DeviceTile extends StatelessWidget {
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l.deviceDisconnect),
+            child: Text(l.deviceBlock),
           ),
         ],
       ),
@@ -175,19 +175,19 @@ class _DeviceTile extends StatelessWidget {
           ),
           if (device.blocked)
             PopupMenuItem(
-              value: _DeviceAction.allow,
+              value: _DeviceAction.unblock,
               child: ListTile(
                 leading: const Icon(Icons.check_circle_outline),
-                title: Text(l.deviceAllow),
+                title: Text(l.deviceUnblock),
               ),
             )
           else
             PopupMenuItem(
-              value: _DeviceAction.disconnect,
+              value: _DeviceAction.block,
               child: ListTile(
                 leading: Icon(Icons.block, color: scheme.error),
                 title: Text(
-                  l.deviceDisconnect,
+                  l.deviceBlock,
                   style: TextStyle(color: scheme.error),
                 ),
               ),

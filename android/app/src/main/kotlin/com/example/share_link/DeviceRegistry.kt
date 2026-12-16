@@ -19,6 +19,8 @@ data class DeviceSnapshot(
     val speedDown: Long = 0,
     val connections: Int = 0,
     val blocked: Boolean = false,
+    /** Its Wi-Fi MAC, when Android reported it (Android 15+). */
+    val mac: String? = null,
 ) {
     fun toMap(): Map<String, Any?> = mapOf(
         "address" to address,
@@ -30,6 +32,7 @@ data class DeviceSnapshot(
         "speedDown" to speedDown,
         "connections" to connections,
         "blocked" to blocked,
+        "mac" to mac,
     )
 }
 
@@ -53,6 +56,9 @@ internal class DeviceRegistry(
 
         @Volatile
         var nameSource: NameSource? = null
+
+        @Volatile
+        var mac: String? = null
     }
 
     private val entries = ConcurrentHashMap<InetAddress, Entry>()
@@ -74,6 +80,15 @@ internal class DeviceRegistry(
         entry(address).sockets.add(connection)
         // Accepted just before a block: don't let it through.
         if (address in blocked) closeQuietly(connection)
+    }
+
+    /** Lists [address] without a connection, e.g. a blocked device that tried to connect. */
+    fun touch(address: InetAddress) {
+        if (!isOwn(address)) entry(address)
+    }
+
+    fun setMac(address: InetAddress, mac: String) {
+        if (!isOwn(address)) entry(address).mac = mac
     }
 
     fun closed(address: InetAddress, connection: Closeable) {
@@ -131,6 +146,7 @@ internal class DeviceRegistry(
                     speedDown = speedDown,
                     connections = entry.sockets.size,
                     blocked = address in blocked,
+                    mac = entry.mac,
                 )
             }
             .sortedWith(

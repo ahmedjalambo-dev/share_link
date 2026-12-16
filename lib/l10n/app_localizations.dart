@@ -1088,24 +1088,6 @@ abstract class AppLocalizations {
   /// **'Leave empty to use its own name.'**
   String get deviceNicknameHelper;
 
-  /// No description provided for @deviceDisconnect.
-  ///
-  /// In en, this message translates to:
-  /// **'Disconnect'**
-  String get deviceDisconnect;
-
-  /// No description provided for @deviceDisconnectConfirm.
-  ///
-  /// In en, this message translates to:
-  /// **'It loses internet until you allow it again or restart sharing.'**
-  String get deviceDisconnectConfirm;
-
-  /// No description provided for @deviceAllow.
-  ///
-  /// In en, this message translates to:
-  /// **'Allow'**
-  String get deviceAllow;
-
   /// No description provided for @deviceBlocked.
   ///
   /// In en, this message translates to:
@@ -1169,13 +1151,13 @@ abstract class AppLocalizations {
   /// No description provided for @tellBlocked.
   ///
   /// In en, this message translates to:
-  /// **'Tell disconnected devices'**
+  /// **'Tell blocked devices'**
   String get tellBlocked;
 
   /// No description provided for @tellBlockedBody.
   ///
   /// In en, this message translates to:
-  /// **'A phone in Receive mode sees that you disconnected it.'**
+  /// **'A phone in Receive mode sees that you blocked it.'**
   String get tellBlockedBody;
 
   /// No description provided for @noInternetHere.
@@ -1225,6 +1207,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your Wi-Fi uses the same addresses as Wi-Fi Direct (192.168.49.x), so it can\'t be shared. Change the router\'s addresses.'**
   String get errorSubnetConflict;
+
+  /// No description provided for @deviceBlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Block'**
+  String get deviceBlock;
+
+  /// No description provided for @deviceBlockConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'It won\'t get internet until you unblock it (here or in Settings).'**
+  String get deviceBlockConfirm;
+
+  /// No description provided for @deviceUnblock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unblock'**
+  String get deviceUnblock;
+
+  /// No description provided for @blockedDevicesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked devices'**
+  String get blockedDevicesTitle;
+
+  /// No description provided for @blockedEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No blocked devices.'**
+  String get blockedEmpty;
+
+  /// No description provided for @blockedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked on {date}'**
+  String blockedOn(String date);
 }
 
 class _AppLocalizationsDelegate

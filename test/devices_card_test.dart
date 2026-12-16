@@ -52,14 +52,14 @@ void main() {
     });
   }
 
-  testWidgets('DevicesCard menu offers Allow only for a blocked device', (
+  testWidgets('DevicesCard menu offers Unblock only for a blocked device', (
     tester,
   ) async {
     await pump(tester, const Locale('en'), devices);
     await tester.tap(find.byIcon(Icons.more_vert).at(1));
     await tester.pumpAndSettle();
-    expect(find.text('Allow'), findsOneWidget);
-    expect(find.text('Disconnect'), findsNothing);
+    expect(find.text('Unblock'), findsOneWidget);
+    expect(find.text('Block'), findsNothing);
   });
 
   testWidgets('DevicesCard shows a hint when nobody is connected', (

@@ -545,16 +545,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get deviceNicknameHelper => 'اتركه فارغًا لاستخدام اسمه الأصلي.';
 
   @override
-  String get deviceDisconnect => 'فصل';
-
-  @override
-  String get deviceDisconnectConfirm =>
-      'سيفقد الإنترنت حتى تسمح له أو تعيد تشغيل المشاركة.';
-
-  @override
-  String get deviceAllow => 'السماح';
-
-  @override
   String get deviceBlocked => 'محظور';
 
   @override
@@ -588,10 +578,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'يظهر تنبيه عندما يكون الواي فاي بلا إنترنت.';
 
   @override
-  String get tellBlocked => 'إخبار الجهاز المفصول أنه محظور';
+  String get tellBlocked => 'إخبار الجهاز المحظور';
 
   @override
-  String get tellBlockedBody => 'يرى الجهاز في وضع الاستقبال أنك فصلته.';
+  String get tellBlockedBody => 'يرى الجهاز في وضع الاستقبال أنك حظرته.';
 
   @override
   String get noInternetHere => 'الواي فاي متصل لكن ما فيه إنترنت الآن.';
@@ -620,4 +610,25 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get errorSubnetConflict =>
       'شبكة الواي فاي تستخدم نفس عناوين Wi-Fi Direct (192.168.49.x)، فلا يمكن مشاركتها. غيّر عناوين الراوتر.';
+
+  @override
+  String get deviceBlock => 'حظر';
+
+  @override
+  String get deviceBlockConfirm =>
+      'لن يصله الإنترنت حتى تلغي الحظر (من هنا أو من الإعدادات).';
+
+  @override
+  String get deviceUnblock => 'إلغاء الحظر';
+
+  @override
+  String get blockedDevicesTitle => 'الأجهزة المحظورة';
+
+  @override
+  String get blockedEmpty => 'لا توجد أجهزة محظورة.';
+
+  @override
+  String blockedOn(String date) {
+    return 'حُظر في $date';
+  }
 }

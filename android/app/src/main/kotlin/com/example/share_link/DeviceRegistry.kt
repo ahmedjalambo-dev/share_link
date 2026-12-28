@@ -6,7 +6,7 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
 
 /** Where a device's name came from; a better source replaces a worse one, never the reverse. */
-internal enum class NameSource { USER_AGENT, WIFI_DIRECT, APP }
+internal enum class NameSource { USER_AGENT, WIFI_DIRECT }
 
 /** One client of the proxy, as sent to Flutter for the devices list. */
 data class DeviceSnapshot(

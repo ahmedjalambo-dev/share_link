@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 import '../utils/format.dart';
 
-/// Live speed, session totals and session time; [connections] is omitted in client mode.
+/// Live speed, session totals, session time and the number of open connections.
 class StatsCard extends StatefulWidget {
   const StatsCard({
     super.key,

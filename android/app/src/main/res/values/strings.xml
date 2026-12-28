@@ -11,25 +11,10 @@
     <string name="notif_stopped_title">Sharing stopped</string>
     <string name="notif_stopped_text">Tap Start to share again.</string>
     <string name="notif_failed_text">Couldn\'t start. Open the app for details.</string>
-    <string name="client_notif_channel_name">Receiving internet</string>
-    <string name="client_notif_connecting">Connecting…</string>
-    <string name="client_notif_connected">Receiving internet</string>
-    <string name="client_notif_reconnecting">Reconnecting… (attempt %1$d)</string>
-    <string name="client_notif_disconnect">Disconnect</string>
-    <string name="client_notif_connect">Connect</string>
-    <string name="client_notif_disconnected">Disconnected</string>
-    <string name="client_notif_disconnected_text">Tap Connect to receive internet again.</string>
-    <string name="client_notif_blocked">Blocked by the sharing phone</string>
-    <string name="client_notif_gave_up">Couldn\'t reach the sharing phone, so this phone is back on its own internet.</string>
-    <string name="client_notif_vpn_revoked">Another VPN took over, so Receive mode stopped.</string>
     <string name="tile_label">Share Link</string>
     <string name="tile_share">Share Wi-Fi</string>
-    <string name="tile_connect">Receive internet</string>
     <string name="tile_off">Off</string>
     <string name="tile_starting">Starting…</string>
     <string name="tile_sharing">Sharing</string>
-    <string name="tile_connecting">Connecting…</string>
-    <string name="tile_connected">Connected</string>
-    <string name="tile_reconnecting">Reconnecting…</string>
     <string name="tile_error">Tap to see the problem</string>
 </resources>

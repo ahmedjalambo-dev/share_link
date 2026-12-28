@@ -22,21 +22,13 @@ const _publicDns = '1.1.1.1';
 
 enum _Method { proxy, telegram, whatsApp, dns }
 
-/// "Connect a device" tab: the QR, the recommended way (the app on both phones)
-/// and the ways that need nothing installed on the other phone.
+/// "Connect a device" tab: the QR and the ways to connect another phone (any
+/// phone, including iPhone; nothing to install).
 class ConnectTab extends StatefulWidget {
-  const ConnectTab({
-    super.key,
-    required this.settings,
-    required this.onOpenReceive,
-    required this.onGoHome,
-  });
+  const ConnectTab({super.key, required this.settings, required this.onGoHome});
 
   /// Saved settings, used for the values shown while sharing is stopped.
   final ShareSettingsData settings;
-
-  /// Opens Receive mode (for when this phone is the one that needs internet).
-  final VoidCallback onOpenReceive;
 
   /// Switches to the Home tab, where sharing starts.
   final VoidCallback onGoHome;
@@ -108,13 +100,11 @@ class _ConnectTabState extends State<ConnectTab> {
               )
             else
               _QrPlaceholder(onGoHome: widget.onGoHome),
-            const SizedBox(height: 12),
-            _RecommendedCard(onOpenReceive: widget.onOpenReceive),
             const SizedBox(height: 24),
-            Text(l.withoutAppTitle, style: theme.textTheme.titleMedium),
+            Text(l.waysTitle, style: theme.textTheme.titleMedium),
             const SizedBox(height: 4),
             Text(
-              l.withoutAppSubtitle,
+              l.waysSubtitle,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -249,56 +239,6 @@ class _QrPlaceholder extends StatelessWidget {
               onPressed: onGoHome,
               icon: const Icon(Icons.power_settings_new),
               label: Text(l.goToHome),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Installing the app on the other phone is the most complete option.
-class _RecommendedCard extends StatelessWidget {
-  const _RecommendedCard({required this.onOpenReceive});
-
-  final VoidCallback onOpenReceive;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
-    return Card(
-      margin: EdgeInsets.zero,
-      color: scheme.primaryContainer,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(Icons.star_rounded, color: scheme.onPrimaryContainer),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    l.receiveCardTitle,
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      color: scheme.onPrimaryContainer,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              l.receiveCardBody,
-              style: TextStyle(color: scheme.onPrimaryContainer),
-            ),
-            const SizedBox(height: 12),
-            FilledButton.icon(
-              onPressed: onOpenReceive,
-              icon: const Icon(Icons.download_for_offline_outlined),
-              label: Text(l.receiveButton),
             ),
           ],
         ),

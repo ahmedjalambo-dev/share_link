@@ -4,7 +4,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import '../l10n/app_localizations.dart';
 import '../utils/format.dart';
 
-/// QR code that lets Phone B join the Wi-Fi Direct network, with a title and caption.
+/// QR code that lets another phone join the Wi-Fi Direct network, with a title and caption.
 class WifiQrView extends StatelessWidget {
   const WifiQrView({
     super.key,

@@ -24,9 +24,8 @@ class DeviceRegistryTest {
     fun betterNameSourceWins_worseNeverReplaces() {
         val registry = DeviceRegistry()
         registry.nameDevice(phone, "iPhone", NameSource.USER_AGENT)
-        registry.nameDevice(phone, "Redmi Note 14", NameSource.APP)
+        registry.nameDevice(phone, "Redmi Note 14", NameSource.WIFI_DIRECT)
         registry.nameDevice(phone, "Android", NameSource.USER_AGENT)
-        registry.nameDevice(phone, "DIRECT name", NameSource.WIFI_DIRECT)
         assertEquals("Redmi Note 14", registry.snapshot(0, emptyMap()).single().name)
     }
 
@@ -111,12 +110,4 @@ class DeviceRegistryTest {
         assertNull(deviceFromUserAgent("okhttp/4.12.0"))
     }
 
-    @Test
-    fun deviceHeader_roundTripsArabicNames() {
-        val encoded = encodeDeviceHeader("هاتف أحمد")
-        assertTrue(encoded.all { it.code < 128 })
-        assertEquals("هاتف أحمد", decodeDeviceHeader(encoded))
-        assertNull(decodeDeviceHeader("%zz"))
-        assertNull(decodeDeviceHeader("  "))
-    }
 }

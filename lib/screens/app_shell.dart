@@ -1,14 +1,10 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
-import '../models/client_status.dart';
 import '../models/share_settings.dart';
 import '../services/share_channel.dart';
 import 'connect_tab.dart';
 import 'home_screen.dart';
-import 'receive_screen.dart';
 import 'settings_screen.dart';
 
 /// Top-level layout: bottom navigation between Home, Connect a device and Settings.
@@ -27,25 +23,11 @@ class _AppShellState extends State<AppShell> {
 
   int _index = 0;
   ShareSettingsData? _settings;
-  ClientStatus _client = ClientStatus.disconnected;
-  StreamSubscription<ClientStatus>? _clientSubscription;
 
   @override
   void initState() {
     super.initState();
     _loadSettings();
-    ShareChannel.getClientStatus().then((status) {
-      if (mounted) setState(() => _client = status);
-    });
-    _clientSubscription = ShareChannel.clientStatusStream.listen(
-      (status) => setState(() => _client = status),
-    );
-  }
-
-  @override
-  void dispose() {
-    _clientSubscription?.cancel();
-    super.dispose();
   }
 
   Future<void> _loadSettings() async {
@@ -59,17 +41,6 @@ class _AppShellState extends State<AppShell> {
     setState(() => _index = index);
   }
 
-  Future<void> _openReceive() async {
-    final settings = _settings;
-    if (settings == null) return;
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => ReceiveScreen(settings: settings),
-      ),
-    );
-    _loadSettings();
-  }
-
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
@@ -81,15 +52,12 @@ class _AppShellState extends State<AppShell> {
               index: _index,
               children: [
                 HomeScreen(
-                  receiving: _client.isActive,
-                  onOpenReceive: _openReceive,
                   onShowGuide: () => _select(_connectTab),
                   onOpenSettings: () => _select(_settingsTab),
                   noInternetAlert: settings.noInternetAlert,
                 ),
                 ConnectTab(
                   settings: settings,
-                  onOpenReceive: _openReceive,
                   onGoHome: () => _select(_homeTab),
                 ),
                 const SettingsScreen(),

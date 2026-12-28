@@ -122,7 +122,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get qrCaption =>
-      'Scan it with Share Link on the other phone to connect in one step.';
+      'Scan it with the other phone\'s camera to join the network.';
 
   @override
   String guideStep1(String ssid) {
@@ -148,7 +148,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guideNote =>
-      'WhatsApp and calls need Share Link on the other phone.';
+      'Browsers and most apps use the manual proxy, and Telegram has its own SOCKS5 setting. Calls don\'t go through the proxy.';
 
   @override
   String get settingsTitle => 'Settings';
@@ -235,136 +235,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorInvalidPort => 'Use a port between 1024 and 65535.';
 
   @override
-  String get modeShare => 'Share Wi-Fi';
-
-  @override
-  String get modeConnect => 'Connect';
-
-  @override
-  String get connect => 'CONNECT';
-
-  @override
-  String get disconnect => 'DISCONNECT';
-
-  @override
-  String get clientDisconnected => 'Disconnected';
-
-  @override
-  String get clientConnecting => 'Connecting…';
-
-  @override
-  String get clientConnected => 'Connected';
-
-  @override
-  String get clientPhoneA => 'Sharing phone';
-
-  @override
-  String get clientPortHelper => 'As shown on the sharing phone (default 8282)';
-
-  @override
-  String get clientStepsTitle => 'Get internet from the sharing phone';
-
-  @override
-  String get clientStep1 => 'Join the \"DIRECT-…\" network in Wi-Fi settings.';
-
-  @override
-  String get clientStep2 =>
-      'If that network has a manual proxy, set it to None.';
-
-  @override
-  String get clientStep3 => 'Tap CONNECT and accept the VPN request.';
-
-  @override
-  String get clientBankNote =>
-      'Some bank apps won\'t open while a VPN is on. That\'s the bank\'s choice.';
-
-  @override
-  String get errorVpnDenied => 'VPN not allowed. Tap CONNECT and choose OK.';
-
-  @override
-  String get errorNotOnDirect => 'Join the shared \"DIRECT-…\" network first.';
-
-  @override
-  String get errorHostUnreachable =>
-      'Can\'t reach the sharing phone. Make sure sharing is on.';
-
-  @override
-  String get errorVpnFailed => 'Could not start the VPN tunnel.';
-
-  @override
-  String get errorConnectionLost =>
-      'Connection lost. Rejoin the network and connect again.';
-
-  @override
-  String get clientNetworkTitle => 'Shared network';
-
-  @override
-  String get clientAutoJoin => 'Join automatically';
-
-  @override
-  String get clientAutoJoinHelp =>
-      'Joins the network when you connect and leaves it when you disconnect.';
-
-  @override
-  String get clientSsidHintAny => 'Optional. Leave empty to pick from a list.';
-
-  @override
-  String get clientSsidHintExact => 'Exactly as shown on the sharing phone.';
-
-  @override
-  String get clientJoining => 'Joining the network…';
-
-  @override
-  String get clientAutoStep1 =>
-      'Enter the password shown on the sharing phone, or scan its QR code.';
-
-  @override
-  String get clientAutoStep2 => 'Tap CONNECT and accept the requests.';
-
-  @override
-  String get errorJoinFailed =>
-      'Couldn\'t join. Make sure sharing is on and the password is right.';
-
-  @override
-  String clientReconnecting(int attempt) {
-    return 'Reconnecting… (attempt $attempt)';
-  }
-
-  @override
-  String get clientReconnectingHelp =>
-      'Can\'t reach the sharing phone. Retrying automatically.';
-
-  @override
-  String get scanQr => 'Scan QR code';
-
-  @override
-  String get scanTitle => 'Scan QR code';
-
-  @override
-  String get scanHint =>
-      'Point the camera at the QR code on the sharing phone.';
-
-  @override
-  String get scanFromPhoto => 'Choose a photo';
-
-  @override
-  String get scanTorch => 'Flashlight';
-
-  @override
-  String get scanNotShareLink => 'This isn\'t a Share Link QR code.';
-
-  @override
-  String get scanNoCodeInImage => 'No QR code found in this picture.';
-
-  @override
-  String get scanCameraDenied =>
-      'Allow the camera in the app settings, or choose a photo.';
-
-  @override
-  String get scanCameraUnavailable =>
-      'The camera isn\'t available. Choose a photo instead.';
-
-  @override
   String get sectionTile => 'Quick Settings tile';
 
   @override
@@ -384,10 +254,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tileNotAdded => 'The tile wasn\'t added.';
 
   @override
-  String get errorSetupNeeded =>
-      'Enter the password or scan the QR code first.';
-
-  @override
   String get guideTelegramTitle => 'Telegram';
 
   @override
@@ -405,7 +271,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guideNoteWithWhatsApp =>
-      'For calls, install Share Link on the other phone.';
+      'Browsers and most apps use the manual proxy, and Telegram and WhatsApp have their own proxy settings. Calls don\'t go through the proxy.';
 
   @override
   String get guideDnsTitle => 'If an app says it isn\'t connected';
@@ -422,40 +288,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navConnect => 'Connect a device';
 
   @override
-  String get receiveTitle => 'Receive internet';
-
-  @override
-  String get receiveCardTitle => 'Best: Share Link on both phones';
-
-  @override
-  String get receiveCardBody => 'Every app works, including calls.';
-
-  @override
-  String get receiveButton => 'Receive internet on this phone';
-
-  @override
-  String get receivingBanner => 'This phone is receiving internet';
-
-  @override
-  String get open => 'Open';
-
-  @override
-  String get stopReceivingFirst => 'Disconnect Receive mode first.';
-
-  @override
-  String get stopSharingFirst => 'Stop sharing on this phone first.';
-
-  @override
   String get showQr => 'QR code';
 
   @override
   String get howToConnect => 'How to connect';
-
-  @override
-  String get withoutAppTitle => 'Without installing the app';
-
-  @override
-  String get withoutAppSubtitle => 'Works on any phone, including iPhone.';
 
   @override
   String get guideProxyTitle => 'Wi-Fi + manual proxy';
@@ -580,33 +416,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noInternetAlertBody =>
-      'Shows an alert when the Wi-Fi has no internet.';
-
-  @override
-  String get tellBlocked => 'Tell blocked devices';
-
-  @override
-  String get tellBlockedBody =>
-      'A phone in Receive mode sees that you blocked it.';
+      'Shows an alert when this phone\'s Wi-Fi has no internet.';
 
   @override
   String get noInternetHere =>
       'The Wi-Fi is connected but has no internet right now.';
-
-  @override
-  String get phoneANoInternet => 'The sharing phone has no internet right now.';
-
-  @override
-  String get clientBlocked =>
-      'The sharing phone cut off this phone\'s internet.';
-
-  @override
-  String get errorGaveUp =>
-      'Couldn\'t reach the sharing phone for 10 minutes, so this phone is back on its own internet.';
-
-  @override
-  String get errorVpnRevoked =>
-      'Another VPN took over, so Receive mode stopped.';
 
   @override
   String get channelMismatch =>
@@ -640,4 +454,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String blockedOn(String date) {
     return 'Blocked on $date';
   }
+
+  @override
+  String get waysTitle => 'Ways to connect';
+
+  @override
+  String get waysSubtitle => 'Works on any phone, including iPhone.';
 }

@@ -49,36 +49,10 @@ class ShareSettings(context: Context) {
         get() = prefs.getString(KEY_THEME_MODE, null) ?: THEME_SYSTEM
         set(value) = prefs.edit { putString(KEY_THEME_MODE, value) }
 
-    /** Show an alert when the Wi-Fi (this phone's, or Phone A's in Receive mode) has no internet. */
+    /** Show an alert when this phone's Wi-Fi has no internet. */
     var noInternetAlert: Boolean
         get() = prefs.getBoolean(KEY_NO_INTERNET_ALERT, true)
         set(value) = prefs.edit { putBoolean(KEY_NO_INTERNET_ALERT, value) }
-
-    /** Phone A: let a device cut off from the devices list see that it's blocked. */
-    var tellBlockedDevices: Boolean
-        get() = prefs.getBoolean(KEY_TELL_BLOCKED, false)
-        set(value) = prefs.edit { putBoolean(KEY_TELL_BLOCKED, value) }
-
-    /** Last thing started, "share" (Phone A) or "connect" (Phone B); the Quick Settings tile follows it. */
-    var mode: String
-        get() = prefs.getString(KEY_MODE, null) ?: MODE_SHARE
-        set(value) = prefs.edit { putString(KEY_MODE, value) }
-
-    // Client mode (Phone B): Phone A's port and network, as entered on Phone B.
-
-    val clientPort: Int
-        get() = prefs.getInt(KEY_CLIENT_PORT, DEFAULT_PORT)
-
-    /** Phone A's network name; may be empty on Android 10+ (the user picks it from a list). */
-    val clientSsid: String
-        get() = prefs.getString(KEY_CLIENT_SSID, null) ?: ""
-
-    val clientPassphrase: String
-        get() = prefs.getString(KEY_CLIENT_PASS, null) ?: ""
-
-    /** Join Phone A's network from the app when not already on it. */
-    val clientAutoJoin: Boolean
-        get() = prefs.getBoolean(KEY_CLIENT_AUTO_JOIN, true)
 
     fun toMap(): Map<String, Any> = mapOf(
         "ssidPrefix" to ssidPrefix,
@@ -89,13 +63,7 @@ class ShareSettings(context: Context) {
         "language" to language,
         "themeMode" to themeMode,
         "noInternetAlert" to noInternetAlert,
-        "tellBlockedDevices" to tellBlockedDevices,
         "blockedCount" to blockedDevices.size,
-        "mode" to mode,
-        "clientPort" to clientPort,
-        "clientSsid" to clientSsid,
-        "clientPassphrase" to clientPassphrase,
-        "clientAutoJoin" to clientAutoJoin,
         "apiLevel" to Build.VERSION.SDK_INT,
         "customNetworkSupported" to (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q),
     )
@@ -154,27 +122,6 @@ class ShareSettings(context: Context) {
 
     fun removeBlocked(ip: String) = saveBlockedDevices(withoutBlocked(blockedDevices, ip))
 
-    /** Validates and stores Phone B's connection details. Returns an error code, or null on success. */
-    fun saveClient(port: Int, ssid: String, passphrase: String, autoJoin: Boolean): String? {
-        val name = ssid.trim()
-        if (port !in 1024..65535) return ErrorCodes.INVALID_PORT
-        if (autoJoin) {
-            // Below Android 10 there's no network picker, so the exact name is needed.
-            if (name.isEmpty() && Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return ErrorCodes.INVALID_NAME
-            if (!isValidPassphrase(passphrase)) return ErrorCodes.INVALID_PASSWORD
-        }
-        prefs.edit {
-            putInt(KEY_CLIENT_PORT, port)
-            putString(KEY_CLIENT_SSID, name)
-            putString(KEY_CLIENT_PASS, passphrase)
-            putBoolean(KEY_CLIENT_AUTO_JOIN, autoJoin)
-        }
-        return null
-    }
-
-    /** Remembers Phone A's exact network name, learned after connecting via Android's picker. */
-    fun saveClientSsid(ssid: String) = prefs.edit { putString(KEY_CLIENT_SSID, ssid) }
-
     /** Names the user gave connected devices, by IP address. */
     val deviceNicknames: Map<String, String>
         get() {
@@ -220,26 +167,18 @@ class ShareSettings(context: Context) {
         val BANDS = setOf(BAND_AUTO, BAND_2GHZ, BAND_5GHZ)
         private const val KEY_LANGUAGE = "language"
         private const val KEY_THEME_MODE = "theme_mode"
-        private const val KEY_MODE = "mode"
-        private const val KEY_CLIENT_PORT = "client_port"
-        private const val KEY_CLIENT_SSID = "client_ssid"
-        private const val KEY_CLIENT_PASS = "client_passphrase"
-        private const val KEY_CLIENT_AUTO_JOIN = "client_auto_join"
         private const val KEY_DEVICE_NICKNAMES = "device_nicknames"
         private const val MAX_NICKNAME_LENGTH = 40
         private const val MAX_NICKNAMES = 50
         private const val KEY_BLOCKED_DEVICES = "blocked_devices"
         private const val MAX_BLOCKED = 100
         private const val KEY_NO_INTERNET_ALERT = "no_internet_alert"
-        private const val KEY_TELL_BLOCKED = "tell_blocked_devices"
-        const val MODE_SHARE = "share"
-        const val MODE_CONNECT = "connect"
         private const val LANGUAGE_SYSTEM = "system"
         val LANGUAGES = setOf(LANGUAGE_SYSTEM, "en", "ar")
         private const val THEME_SYSTEM = "system"
         val THEME_MODES = setOf(THEME_SYSTEM, "light", "dark")
         private const val ALPHANUMERIC = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
-        // No look-alike characters (0/O, 1/l/I) so the password is easy to type on Phone B.
+        // No look-alike characters (0/O, 1/l/I) so the password is easy to type on the other phone.
         private const val PASS_CHARS = "abcdefghjkmnpqrstuvwxyz23456789"
     }
 }

@@ -337,14 +337,6 @@ class _SettingsScreenState extends State<SettingsScreen>
                   onChanged: (value) =>
                       _setFlag(ShareChannel.setNoInternetAlert, value),
                 ),
-                SwitchListTile(
-                  secondary: const Icon(Icons.block),
-                  title: Text(l.tellBlocked),
-                  subtitle: Text(l.tellBlockedBody),
-                  value: settings.tellBlockedDevices,
-                  onChanged: (value) =>
-                      _setFlag(ShareChannel.setTellBlockedDevices, value),
-                ),
                 _SectionHeader(l.sectionDevice),
                 _BatteryTile(
                   unrestricted: _batteryUnrestricted,

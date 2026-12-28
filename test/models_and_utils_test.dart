@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:share_link/app_theme_mode.dart';
-import 'package:share_link/models/client_status.dart';
 import 'package:share_link/models/share_settings.dart';
-import 'package:share_link/utils/constants.dart';
 import 'package:share_link/models/share_status.dart';
 import 'package:share_link/utils/format.dart';
 import 'package:share_link/l10n/app_localizations.dart';
@@ -44,73 +42,6 @@ void main() {
     final status = ShareStatus.fromMap({'status': 'weird'});
     expect(status.kind, ShareStatusKind.stopped);
     expect(status.isActive, isFalse);
-  });
-
-  test('ClientStatus parses a connected snapshot', () {
-    final status = ClientStatus.fromMap({
-      'status': 'connected',
-      'host': '192.168.49.1',
-      'port': 8282,
-      'bytesUp': 100,
-      'bytesDown': 2000,
-    });
-    expect(status.kind, ClientStatusKind.connected);
-    expect(status.isActive, isTrue);
-    expect(status.host, '192.168.49.1');
-    expect(status.bytesDown, 2000);
-  });
-
-  test('ClientStatus defaults to disconnected', () {
-    final status = ClientStatus.fromMap({'status': 'error', 'errorCode': 'x'});
-    expect(status.kind, ClientStatusKind.error);
-    expect(status.isActive, isFalse);
-    expect(ClientStatus.fromMap({}).kind, ClientStatusKind.disconnected);
-  });
-
-  test('ClientStatus parses the joining flag', () {
-    expect(
-      ClientStatus.fromMap({'status': 'connecting', 'joining': true}).joining,
-      isTrue,
-    );
-    expect(ClientStatus.fromMap({'status': 'connecting'}).joining, isFalse);
-  });
-
-  test('ShareSettingsData parses client-mode fields', () {
-    final settings = ShareSettingsData.fromMap({
-      'clientPort': 9000,
-      'clientSsid': 'DIRECT-ab-ShareLink',
-      'clientPassphrase': 'secret123',
-      'clientAutoJoin': false,
-      'apiLevel': 28,
-    });
-    expect(settings.clientPort, 9000);
-    expect(settings.clientSsid, 'DIRECT-ab-ShareLink');
-    expect(settings.clientPassphrase, 'secret123');
-    expect(settings.clientAutoJoin, isFalse);
-    expect(settings.canPickNetwork, isFalse);
-  });
-
-  test(
-    'ShareSettingsData defaults: auto-join on, defaults for missing values',
-    () {
-      final settings = ShareSettingsData.fromMap({'apiLevel': 34});
-      expect(settings.clientAutoJoin, isTrue);
-      expect(settings.clientSsid, '');
-      expect(settings.clientPort, kDefaultPort);
-      expect(settings.canPickNetwork, isTrue);
-    },
-  );
-
-  test('ClientStatus parses reconnecting state', () {
-    final status = ClientStatus.fromMap({
-      'status': 'reconnecting',
-      'reconnectAttempt': 3,
-      'errorCode': 'host_unreachable',
-    });
-    expect(status.kind, ClientStatusKind.reconnecting);
-    expect(status.isActive, isTrue);
-    expect(status.reconnectAttempt, 3);
-    expect(status.errorCode, 'host_unreachable');
   });
 
   test('WhatsApp proxy status flag parses and defaults to off', () {
@@ -182,40 +113,28 @@ void main() {
     },
   );
 
-  test('Alert settings: no-internet alert on, telling blocked devices off', () {
-    final defaults = ShareSettingsData.fromMap({});
-    expect(defaults.noInternetAlert, isTrue);
-    expect(defaults.tellBlockedDevices, isFalse);
-    final set = ShareSettingsData.fromMap({
-      'noInternetAlert': false,
-      'tellBlockedDevices': true,
-    });
-    expect(set.noInternetAlert, isFalse);
-    expect(set.tellBlockedDevices, isTrue);
+  test('No-internet alert setting defaults to on', () {
+    expect(ShareSettingsData.fromMap({}).noInternetAlert, isTrue);
+    expect(
+      ShareSettingsData.fromMap({'noInternetAlert': false}).noInternetAlert,
+      isFalse,
+    );
+    expect(ShareSettingsData.fromMap({'blockedCount': 3}).blockedCount, 3);
   });
 
-  test('Receive mode explains giving up and a VPN takeover', () {
+  test('Sharing errors have messages', () {
     final l = lookupAppLocalizations(const Locale('en'));
-    expect(shareErrorMessage(l, 'gave_up'), l.errorGaveUp);
-    expect(shareErrorMessage(l, 'vpn_revoked'), l.errorVpnRevoked);
     expect(shareErrorMessage(l, 'wifi_subnet_conflict'), l.errorSubnetConflict);
+    expect(shareErrorMessage(l, 'port_in_use'), l.errorPortInUse);
+    expect(shareErrorMessage(l, 'something_new'), l.errorGeneric);
   });
 
-  test('Statuses report missing internet and blocking', () {
+  test('ShareStatus reports missing internet', () {
     expect(ShareStatus.fromMap({}).upstreamInternet, isTrue);
     expect(
       ShareStatus.fromMap({'upstreamInternet': false}).upstreamInternet,
       isFalse,
     );
-    final client = ClientStatus.fromMap({
-      'status': 'connected',
-      'phoneAInternet': false,
-      'blocked': true,
-    });
-    expect(client.phoneAInternet, isFalse);
-    expect(client.blocked, isTrue);
-    expect(ClientStatus.fromMap({}).phoneAInternet, isNull);
-    expect(ClientStatus.fromMap({}).blocked, isFalse);
   });
 
   test('formatSpeed never goes below KB/s', () {
@@ -243,12 +162,7 @@ void main() {
     expect(share.speedUp, 1024);
     expect(share.speedDown, 4096);
     expect(share.startedAt, DateTime.fromMillisecondsSinceEpoch(1700000000000));
-
-    final client = ClientStatus.fromMap({'speedDown': 10, 'startedAt': 5});
-    expect(client.speedDown, 10);
-    expect(client.speedUp, 0);
-    expect(client.startedAt, DateTime.fromMillisecondsSinceEpoch(5));
-    expect(ClientStatus.fromMap({}).startedAt, isNull);
+    expect(ShareStatus.fromMap({}).startedAt, isNull);
   });
 
   test('wifiQrPayload builds a WPA QR string', () {

@@ -194,9 +194,6 @@ class ShareService : Service() {
                 port,
                 upstreamNetwork = { upstreamNetwork },
                 upstreamDns = ::upstreamDnsServer,
-                networkName = { ShareState.current.ssid },
-                upstreamHasInternet = ::hasInternet,
-                tellBlocked = { settings.tellBlockedDevices },
             )
             // Give DHCP and the group info a moment before asking Wi-Fi Direct for the name.
             server.devices.onNewDevice = { mainHandler.postDelayed(::lookUpDeviceNames, NAME_LOOKUP_DELAY_MS) }

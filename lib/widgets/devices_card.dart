@@ -6,10 +6,10 @@ import '../services/share_channel.dart';
 import '../utils/format.dart';
 import 'settings_dialogs.dart';
 
-enum _DeviceAction { rename, block, unblock }
+enum _DeviceAction { rename, block }
 
-/// Phones using the shared internet this session, each with its data and a menu
-/// to rename it or cut it off.
+/// Devices on the network that use the shared internet, each with its data and a
+/// menu to rename or block it. Blocked ones are listed in Settings instead.
 class DevicesCard extends StatelessWidget {
   const DevicesCard({super.key, required this.devices});
 
@@ -82,8 +82,6 @@ class _DeviceTile extends StatelessWidget {
         await _rename(context);
       case _DeviceAction.block:
         await _confirmBlock(context);
-      case _DeviceAction.unblock:
-        await ShareChannel.setDeviceBlocked(device.address, false);
     }
   }
 
@@ -130,14 +128,16 @@ class _DeviceTile extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final muted = scheme.onSurfaceVariant;
 
-    // While data flows, the live download speed; otherwise just the totals.
-    final traffic = [
-      '↓ ${formatBytes(device.bytesDown)}',
-      '↑ ${formatBytes(device.bytesUp)}',
-      if (device.active && device.speedDown > 0) formatSpeed(device.speedDown),
-    ].join('  ·  ');
+    // Left to right in both languages. A line that doesn't fit wraps between its
+    // parts, never inside one, so no number is cut off or loses its unit.
+    Widget numbers(List<String> parts) => Text(
+      parts.map((part) => part.replaceAll(' ', '\u00A0')).join('  ·  '),
+      textDirection: TextDirection.ltr,
+      textAlign: Directionality.of(context) == TextDirection.rtl
+          ? TextAlign.right
+          : TextAlign.left,
+    );
 
     return ListTile(
       leading: _DeviceAvatar(device: device),
@@ -145,21 +145,19 @@ class _DeviceTile extends StatelessWidget {
         device.displayName ?? l.deviceUnnamed,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: device.blocked ? TextStyle(color: muted) : null,
       ),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(device.address, textDirection: TextDirection.ltr),
-          if (device.blocked)
-            Text(l.deviceBlocked, style: TextStyle(color: scheme.error))
-          else
-            Text(
-              traffic,
-              textDirection: TextDirection.ltr,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
+          numbers([
+            device.address,
+            if (device.active && device.speedDown > 0)
+              formatSpeed(device.speedDown),
+          ]),
+          numbers([
+            '↓ ${formatBytes(device.bytesDown)}',
+            '↑ ${formatBytes(device.bytesUp)}',
+          ]),
         ],
       ),
       isThreeLine: true,
@@ -173,32 +171,20 @@ class _DeviceTile extends StatelessWidget {
               title: Text(l.deviceRename),
             ),
           ),
-          if (device.blocked)
-            PopupMenuItem(
-              value: _DeviceAction.unblock,
-              child: ListTile(
-                leading: const Icon(Icons.check_circle_outline),
-                title: Text(l.deviceUnblock),
-              ),
-            )
-          else
-            PopupMenuItem(
-              value: _DeviceAction.block,
-              child: ListTile(
-                leading: Icon(Icons.block, color: scheme.error),
-                title: Text(
-                  l.deviceBlock,
-                  style: TextStyle(color: scheme.error),
-                ),
-              ),
+          PopupMenuItem(
+            value: _DeviceAction.block,
+            child: ListTile(
+              leading: Icon(Icons.block, color: scheme.error),
+              title: Text(l.deviceBlock, style: TextStyle(color: scheme.error)),
             ),
+          ),
         ],
       ),
     );
   }
 }
 
-/// Phone icon with a dot while it has open connections; a block icon when cut off.
+/// Phone icon with a dot while it has open connections.
 class _DeviceAvatar extends StatelessWidget {
   const _DeviceAvatar({required this.device});
 
@@ -207,13 +193,6 @@ class _DeviceAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    if (device.blocked) {
-      return CircleAvatar(
-        backgroundColor: scheme.errorContainer,
-        foregroundColor: scheme.onErrorContainer,
-        child: const Icon(Icons.block, size: 20),
-      );
-    }
     return Stack(
       clipBehavior: Clip.none,
       children: [

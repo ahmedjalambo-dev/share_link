@@ -66,7 +66,7 @@ void main() {
           'speedDown': 1024,
           'connections': 2,
         },
-        {'address': '192.168.49.80', 'nickname': 'Ali', 'blocked': true},
+        {'address': '192.168.49.80', 'nickname': 'Ali'},
         'junk',
       ],
     });
@@ -77,7 +77,6 @@ void main() {
     expect(redmi.active, isTrue);
     final ali = status.devices[1];
     expect(ali.displayName, 'Ali');
-    expect(ali.blocked, isTrue);
     expect(ali.active, isFalse);
     expect(ShareStatus.fromMap({}).devices, isEmpty);
     expect(

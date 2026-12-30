@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:share_link/l10n/app_localizations.dart';
 import 'package:share_link/models/share_status.dart';
@@ -15,7 +16,7 @@ void main() {
       speedDown: 123 * 1024 * 1024,
       connections: 12,
     ),
-    ConnectedDevice(address: '192.168.49.80', nickname: 'Ali', blocked: true),
+    ConnectedDevice(address: '192.168.49.80', nickname: 'Ali'),
     ConnectedDevice(address: '192.168.49.81'),
   ];
 
@@ -50,16 +51,31 @@ void main() {
       expect(find.text('Ali'), findsOneWidget);
       expect(find.text('192.168.49.81'), findsOneWidget);
     });
+
+    testWidgets('DevicesCard never cuts the speed or the totals ($locale)', (
+      tester,
+    ) async {
+      await pump(tester, locale, devices);
+      for (final part in ['123\u00A0MB/s', '1023\u00A0MB', '999\u00A0MB']) {
+        final text = tester.renderObject<RenderParagraph>(
+          find.textContaining(part),
+        );
+        expect(text.maxLines, isNull);
+        expect(text.didExceedMaxLines, isFalse);
+      }
+    });
   }
 
-  testWidgets('DevicesCard menu offers Unblock only for a blocked device', (
+  testWidgets('DevicesCard asks before blocking and says where to undo it', (
     tester,
   ) async {
     await pump(tester, const Locale('en'), devices);
     await tester.tap(find.byIcon(Icons.more_vert).at(1));
     await tester.pumpAndSettle();
-    expect(find.text('Unblock'), findsOneWidget);
-    expect(find.text('Block'), findsNothing);
+    expect(find.text('Rename'), findsOneWidget);
+    await tester.tap(find.text('Block'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Settings → Blocked devices'), findsOneWidget);
   });
 
   testWidgets('DevicesCard shows a hint when nobody is connected', (

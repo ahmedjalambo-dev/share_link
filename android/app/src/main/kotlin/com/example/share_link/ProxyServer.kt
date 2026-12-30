@@ -176,6 +176,16 @@ class ProxyServer(
         return connections.size
     }
 
+    /**
+     * [address] left the network. Closes what it left open: while sites keep sending to it, Linux
+     * would keep trying to deliver that for some 15 minutes.
+     */
+    internal fun deviceLeft(address: InetAddress) {
+        devices.markLeft(address)
+        val closed = limiter.closeAll(address)
+        Log.i(TAG, "${address.hostAddress} left the network: closed $closed connections")
+    }
+
     /** Tracks [connection] until [untrackUpstream], so [resetUpstream] can close it. */
     internal fun trackUpstream(connection: Closeable) {
         upstreamConnections.add(connection)
@@ -226,7 +236,6 @@ class ProxyServer(
             }
             val address = client.inetAddress
             if (devices.isBlocked(address)) {
-                // Keep it in the list (greyed) even if it never got a connection through.
                 devices.touch(address)
                 closeQuietly(client)
                 continue

@@ -18,7 +18,6 @@ data class DeviceSnapshot(
     val speedUp: Long = 0,
     val speedDown: Long = 0,
     val connections: Int = 0,
-    val blocked: Boolean = false,
     /** Its Wi-Fi MAC, when Android reported it (Android 15+). */
     val mac: String? = null,
 ) {
@@ -31,7 +30,6 @@ data class DeviceSnapshot(
         "speedUp" to speedUp,
         "speedDown" to speedDown,
         "connections" to connections,
-        "blocked" to blocked,
         "mac" to mac,
     )
 }
@@ -59,6 +57,10 @@ internal class DeviceRegistry(
 
         @Volatile
         var mac: String? = null
+
+        /** False from when the device left the network until it's back. */
+        @Volatile
+        var present = true
     }
 
     private val entries = ConcurrentHashMap<InetAddress, Entry>()
@@ -68,7 +70,7 @@ internal class DeviceRegistry(
     /** [isOwnAddress] answers, cached: it's asked on every byte count. */
     private val own = ConcurrentHashMap<InetAddress, Boolean>()
 
-    /** Called (on a proxy thread) the first time an address shows up, e.g. to look up its name. */
+    /** Called (on a proxy thread) when an address shows up or comes back, e.g. to look up its name. */
     @Volatile
     var onNewDevice: ((InetAddress) -> Unit)? = null
 
@@ -77,14 +79,25 @@ internal class DeviceRegistry(
     /** Tracks [connection] as one of [address]'s open connections until [closed]. */
     fun opened(address: InetAddress, connection: Closeable) {
         if (isOwn(address)) return
-        entry(address).sockets.add(connection)
+        arrived(address).sockets.add(connection)
         // Accepted just before a block: don't let it through.
         if (address in blocked) closeQuietly(connection)
     }
 
-    /** Lists [address] without a connection, e.g. a blocked device that tried to connect. */
+    /**
+     * Notes a blocked device that tried to connect. It isn't listed, but [onNewDevice] may find
+     * that it's another phone, which only got the blocked one's old IP.
+     */
     fun touch(address: InetAddress) {
-        if (!isOwn(address)) entry(address)
+        if (!isOwn(address)) arrived(address)
+    }
+
+    /** The devices on the network as far as known, blocked ones too. */
+    fun present(): Set<InetAddress> = entries.filterValues { it.present }.keys
+
+    /** Takes [address] off the list until it connects again, with its name and data kept. */
+    fun markLeft(address: InetAddress) {
+        entries[address]?.present = false
     }
 
     fun setMac(address: InetAddress, mac: String) {
@@ -127,9 +140,13 @@ internal class DeviceRegistry(
         blocked.remove(address)
     }
 
-    /** Every device seen this session: active ones first, then by data used. Samples the speeds. */
+    /**
+     * The devices on the network, without the blocked ones: active ones first, then by data used.
+     * Samples the speeds.
+     */
     fun snapshot(nowMs: Long, nicknames: Map<String, String>): List<DeviceSnapshot> =
         entries.entries
+            .filter { (address, entry) -> entry.present && address !in blocked }
             .sortedBy { it.value.order }
             .map { (address, entry) ->
                 val up = entry.bytesUp.get()
@@ -145,16 +162,25 @@ internal class DeviceRegistry(
                     speedUp = speedUp,
                     speedDown = speedDown,
                     connections = entry.sockets.size,
-                    blocked = address in blocked,
                     mac = entry.mac,
                 )
             }
             .sortedWith(
-                compareByDescending<DeviceSnapshot> { it.connections > 0 && !it.blocked }
+                compareByDescending<DeviceSnapshot> { it.connections > 0 }
                     .thenByDescending { it.bytesUp + it.bytesDown },
             )
 
     private fun isOwn(address: InetAddress): Boolean = own.getOrPut(address) { isOwnAddress(address) }
+
+    /** The entry of a device that is on the network right now. */
+    private fun arrived(address: InetAddress): Entry {
+        val entry = entry(address)
+        if (!entry.present) {
+            entry.present = true
+            onNewDevice?.invoke(address)
+        }
+        return entry
+    }
 
     private fun entry(address: InetAddress): Entry {
         entries[address]?.let { return it }

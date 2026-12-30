@@ -383,9 +383,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get deviceNicknameHelper => 'اتركه فارغًا لاستخدام اسمه الأصلي.';
 
   @override
-  String get deviceBlocked => 'محظور';
-
-  @override
   String get band => 'نطاق الواي فاي';
 
   @override
@@ -435,7 +432,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get deviceBlockConfirm =>
-      'لن يصله الإنترنت حتى تلغي الحظر (من هنا أو من الإعدادات).';
+      'لن يصله الإنترنت، وسيختفي من هذه القائمة. لإلغاء الحظر: الإعدادات ← الأجهزة المحظورة.';
 
   @override
   String get deviceUnblock => 'إلغاء الحظر';

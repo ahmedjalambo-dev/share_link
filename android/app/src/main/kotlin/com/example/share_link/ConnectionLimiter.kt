@@ -62,6 +62,20 @@ internal class ConnectionLimiter(
         open[connection]?.lastActive = nowMs()
     }
 
+    /**
+     * Closes every connection of [device] with its internet side, and returns how many. Each keeps
+     * its place until its thread is done (see [release]).
+     */
+    @Synchronized
+    fun closeAll(device: InetAddress): Int {
+        val connections = open.filterValues { it.device == device }
+        for ((connection, slot) in connections) {
+            closeQuietly(connection)
+            closeQuietly(slot.upstream)
+        }
+        return connections.size
+    }
+
     @Synchronized
     fun release(connection: Closeable) {
         if (open.remove(connection) == null) closing--

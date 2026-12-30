@@ -788,12 +788,6 @@ abstract class AppLocalizations {
   /// **'Leave empty to use its own name.'**
   String get deviceNicknameHelper;
 
-  /// No description provided for @deviceBlocked.
-  ///
-  /// In en, this message translates to:
-  /// **'Blocked'**
-  String get deviceBlocked;
-
   /// No description provided for @band.
   ///
   /// In en, this message translates to:
@@ -881,7 +875,7 @@ abstract class AppLocalizations {
   /// No description provided for @deviceBlockConfirm.
   ///
   /// In en, this message translates to:
-  /// **'It won\'t get internet until you unblock it (here or in Settings).'**
+  /// **'It won\'t get internet, and it leaves this list. To unblock it: Settings → Blocked devices.'**
   String get deviceBlockConfirm;
 
   /// No description provided for @deviceUnblock.

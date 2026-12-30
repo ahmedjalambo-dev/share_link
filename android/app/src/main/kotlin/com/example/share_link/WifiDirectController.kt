@@ -3,6 +3,7 @@ package com.example.share_link
 import android.annotation.SuppressLint
 import android.content.Context
 import android.net.wifi.p2p.WifiP2pConfig
+import android.net.wifi.p2p.WifiP2pGroup
 import android.net.wifi.p2p.WifiP2pManager
 import android.os.Build
 import android.os.Handler
@@ -92,20 +93,23 @@ class WifiDirectController(context: Context) {
      * Asks Android whether our group still exists with us as its owner. Some phones drop the group
      * when their own Wi-Fi disconnects or changes channel, without telling the app.
      * [expectedName] is null below Android 10, where the name is random. Also reports the group's
-     * channel frequency (0 when unknown, below Android 11).
+     * channel frequency (0 when unknown, below Android 11) and the devices in it.
      */
-    fun checkGroup(expectedName: String?, onResult: (ok: Boolean, frequencyMhz: Int) -> Unit) {
+    fun checkGroup(
+        expectedName: String?,
+        onResult: (ok: Boolean, frequencyMhz: Int, members: List<GroupMember>) -> Unit,
+    ) {
         val mgr = manager
         val ch = channel
         if (mgr == null || ch == null) {
-            onResult(false, 0)
+            onResult(false, 0, emptyList())
             return
         }
         mgr.requestGroupInfo(ch) { group ->
             if (cancelled) return@requestGroupInfo
             val ok = isOurGroup(group != null, group?.isGroupOwner == true, group?.networkName, expectedName)
             val frequency = if (group != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) group.frequency else 0
-            onResult(ok, frequency)
+            onResult(ok, frequency, membersOf(group))
         }
     }
 
@@ -256,14 +260,11 @@ class WifiDirectController(context: Context) {
         }
     }
 
-    /** A group client as Android reports it: its MAC and the name it advertises. */
-    data class ClientInfo(val mac: String?, val name: String?)
-
     /**
-     * The group's Wi-Fi Direct clients by IP address. Only Android 15+ reports the IPs, and phones
-     * that joined from Wi-Fi settings may not be listed, so this is often empty.
+     * The devices in the group by IP address. Only Android 15+ reports the IPs, so this is empty
+     * below that.
      */
-    fun requestClients(onResult: (Map<InetAddress, ClientInfo>) -> Unit) {
+    fun requestClients(onResult: (Map<InetAddress, GroupMember>) -> Unit) {
         val mgr = manager
         val ch = channel
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM || mgr == null || ch == null) {
@@ -271,13 +272,16 @@ class WifiDirectController(context: Context) {
             return
         }
         mgr.requestGroupInfo(ch) { group ->
-            val clients = group?.clientList.orEmpty().mapNotNull { device ->
-                val ip = device.ipAddress ?: return@mapNotNull null
-                val mac = device.deviceAddress?.takeIf { it.isNotBlank() && it != "02:00:00:00:00:00" }
-                ip to ClientInfo(mac, device.deviceName?.takeIf { it.isNotBlank() })
-            }
-            onResult(clients.toMap())
+            onResult(membersOf(group).mapNotNull { member -> member.ip?.let { it to member } }.toMap())
         }
+    }
+
+    private fun membersOf(group: WifiP2pGroup?): List<GroupMember> = group?.clientList.orEmpty().map { device ->
+        GroupMember(
+            mac = device.deviceAddress?.takeIf { it.isNotBlank() && it != "02:00:00:00:00:00" },
+            name = device.deviceName?.takeIf { it.isNotBlank() },
+            ip = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) device.ipAddress else null,
+        )
     }
 
     private fun interfaceIpv4(name: String?): String? = try {

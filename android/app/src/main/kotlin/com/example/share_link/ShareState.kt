@@ -50,6 +50,8 @@ data class ShareSnapshot(
     val upstreamAvailable: Boolean = true,
     /** Phone A's Wi-Fi passed Android's internet check (false: ISP down or a login page). */
     val upstreamInternet: Boolean = true,
+    /** A VPN on this phone keeps the app off the Wi-Fi, so nobody gets internet (see [VpnBlockDetector]). */
+    val vpnBlocking: Boolean = false,
     /** The WhatsApp proxy ports (WhatsAppRelay) are open. */
     val whatsAppProxy: Boolean = false,
     /** Android dropped the Wi-Fi Direct group and it's being recreated (still RUNNING). */
@@ -79,6 +81,7 @@ data class ShareSnapshot(
         "startedAt" to startedAt,
         "upstreamAvailable" to upstreamAvailable,
         "upstreamInternet" to upstreamInternet,
+        "vpnBlocking" to vpnBlocking,
         "whatsAppProxy" to whatsAppProxy,
         "recovering" to recovering,
         "band" to band,

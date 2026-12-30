@@ -48,6 +48,8 @@ class ShareService : Service() {
     @Volatile
     private var upstreamNetwork: Network? = null
     private var networkCallback: ConnectivityManager.NetworkCallback? = null
+    private var defaultNetworkCallback: ConnectivityManager.NetworkCallback? = null
+    private val vpnBlock = VpnBlockDetector(NetworkUtils::isForbidden)
 
     private val meter = TrafficMeter()
 
@@ -121,7 +123,7 @@ class ShareService : Service() {
         runningProxy = null
         proxy?.stop()
         proxy = null
-        unregisterWifiCallback()
+        unregisterNetworkCallbacks()
         wifiDirect.onChannelLost = null
         wifiDirect.removeGroup()
         releaseLocks()
@@ -165,6 +167,7 @@ class ShareService : Service() {
 
         acquireLocks()
         registerWifiCallback()
+        registerDefaultNetworkCallback()
         ShareState.update { starting }
 
         wifiDirect.onChannelLost = {
@@ -248,6 +251,7 @@ class ShareService : Service() {
                 port = port,
                 upstreamAvailable = upstreamNetwork != null,
                 upstreamInternet = hasInternet(),
+                vpnBlocking = vpnBlock.blocking,
                 startedAt = System.currentTimeMillis(),
                 band = band,
                 bandNotHonored = !bandHonored(requestedBand, group.bandFallback, band),
@@ -478,6 +482,7 @@ class ShareService : Service() {
 
     private fun registerWifiCallback() {
         upstreamNetwork = NetworkUtils.findWifiNetwork(this)
+        vpnBlock.onWifi(upstreamNetwork)
         val cm = getSystemService(ConnectivityManager::class.java) ?: return
         upstreamValidated = upstreamNetwork?.let { cm.getNetworkCapabilities(it) }
             ?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true
@@ -491,6 +496,7 @@ class ShareService : Service() {
                 val previous = upstreamNetwork
                 upstreamNetwork = network
                 if (previous != null && previous != network) resetUpstream("Wi-Fi switched")
+                if (vpnBlock.onWifi(network)) showVpnBlock()
             }
 
             override fun onLost(network: Network) {
@@ -498,6 +504,7 @@ class ShareService : Service() {
                 if (upstreamNetwork == network) {
                     upstreamNetwork = null
                     resetUpstream("Wi-Fi lost")
+                    if (vpnBlock.onWifi(null)) showVpnBlock()
                 }
             }
 
@@ -518,14 +525,52 @@ class ShareService : Service() {
         }
     }
 
-    private fun unregisterWifiCallback() {
-        val callback = networkCallback ?: return
-        networkCallback = null
-        try {
-            getSystemService(ConnectivityManager::class.java)?.unregisterNetworkCallback(callback)
-        } catch (e: IllegalArgumentException) {
-            // Already unregistered.
+    /** Watches this app's default network: it turns into the VPN when one covers the app. */
+    private fun registerDefaultNetworkCallback() {
+        val callback = object : ConnectivityManager.NetworkCallback() {
+            override fun onCapabilitiesChanged(network: Network, caps: NetworkCapabilities) =
+                update(caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN))
+
+            override fun onLost(network: Network) = update(isVpn = false)
+
+            private fun update(isVpn: Boolean) {
+                if (vpnBlock.onDefaultNetwork(isVpn)) showVpnBlock()
+            }
         }
+        try {
+            getSystemService(ConnectivityManager::class.java)?.registerDefaultNetworkCallback(callback)
+            defaultNetworkCallback = callback
+        } catch (e: RuntimeException) {
+            Log.w(TAG, "registerDefaultNetworkCallback failed", e)
+        }
+    }
+
+    /**
+     * Any thread. Shows or hides the VPN alert, in the app and in the notification. Sharing itself
+     * keeps running, so it works again by itself once the VPN lets it through.
+     */
+    private fun showVpnBlock() {
+        mainHandler.post {
+            // Before RUNNING, onProxyStarted picks it up; after a stop or a failure it's irrelevant.
+            if (destroyed || ShareState.current.status != ShareStatus.RUNNING) return@post
+            val blocking = vpnBlock.blocking
+            Log.i(TAG, if (blocking) "A VPN on this phone blocks sharing" else "The VPN no longer blocks sharing")
+            ShareState.update { it.copy(vpnBlocking = blocking) }
+            updateNotification()
+        }
+    }
+
+    private fun unregisterNetworkCallbacks() {
+        val cm = getSystemService(ConnectivityManager::class.java)
+        for (callback in listOfNotNull(networkCallback, defaultNetworkCallback)) {
+            try {
+                cm?.unregisterNetworkCallback(callback)
+            } catch (e: IllegalArgumentException) {
+                // Already unregistered.
+            }
+        }
+        networkCallback = null
+        defaultNetworkCallback = null
     }
 
     @SuppressLint("WakelockTimeout")
@@ -586,6 +631,7 @@ class ShareService : Service() {
         )
         val text = when {
             state.recovering -> getString(R.string.notif_recovering)
+            state.vpnBlocking -> getString(R.string.notif_vpn_blocking)
             state.status == ShareStatus.RUNNING ->
                 getString(R.string.notif_running_text, state.ssid, state.passphrase, state.ownerIp, state.port ?: 0)
             else -> getString(R.string.notif_starting)

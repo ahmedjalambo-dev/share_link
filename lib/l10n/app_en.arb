@@ -212,5 +212,7 @@
     }
   },
   "waysTitle": "Ways to connect",
-  "waysSubtitle": "Works on any phone, including iPhone."
+  "waysSubtitle": "Works on any phone, including iPhone.",
+  "vpnBlocking": "A VPN on this phone is blocking sharing. Turn it off, or exclude Share Link in its settings.",
+  "openVpnSettings": "VPN settings"
 }

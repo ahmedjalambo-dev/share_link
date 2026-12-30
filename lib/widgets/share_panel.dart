@@ -147,6 +147,10 @@ class _SharePanelState extends State<SharePanel> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (_status.vpnBlocking) ...[
+              const _VpnBlockingBanner(),
+              const SizedBox(height: 12),
+            ],
             if (!_status.upstreamAvailable) ...[
               const _WifiLostBanner(),
               const SizedBox(height: 12),
@@ -208,6 +212,26 @@ class _SharePanelState extends State<SharePanel> {
       case ShareStatusKind.starting:
         return const SizedBox.shrink();
     }
+  }
+}
+
+/// A VPN on this phone blocks sharing; the alert goes away by itself once the VPN
+/// is off or leaves this app out.
+class _VpnBlockingBanner extends StatelessWidget {
+  const _VpnBlockingBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    return StatusBanner(
+      icon: Icons.vpn_lock,
+      message: l.vpnBlocking,
+      background: scheme.errorContainer,
+      foreground: scheme.onErrorContainer,
+      actionLabel: l.openVpnSettings,
+      onAction: () => ShareChannel.openSystemSettings('vpn'),
+    );
   }
 }
 

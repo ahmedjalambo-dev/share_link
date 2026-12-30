@@ -275,6 +275,7 @@ class MainActivity : FlutterActivity() {
         val intent = when (target) {
             "location" -> Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)
             "wifi" -> Intent(Settings.ACTION_WIFI_SETTINGS)
+            "vpn" -> Intent(Settings.ACTION_VPN_SETTINGS)
             else -> Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))
         }
         try {

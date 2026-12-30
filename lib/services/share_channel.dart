@@ -58,7 +58,7 @@ class ShareChannel {
     return PermissionResult.fromMap(map ?? const {});
   }
 
-  /// [target] is one of `location`, `wifi` or `app`.
+  /// [target] is one of `location`, `wifi`, `vpn` or `app`.
   static Future<void> openSystemSettings(String target) =>
       _control.invokeMethod<void>('openSystemSettings', {'target': target});
 

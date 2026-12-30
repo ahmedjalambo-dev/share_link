@@ -456,4 +456,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get waysSubtitle => 'تعمل على أي هاتف، ومنه الآيفون.';
+
+  @override
+  String get vpnBlocking =>
+      'الـ VPN على هذا الهاتف يمنع المشاركة. أوقفه، أو استثنِ شير لينك من إعداداته.';
+
+  @override
+  String get openVpnSettings => 'إعدادات VPN';
 }

@@ -460,4 +460,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get waysSubtitle => 'Works on any phone, including iPhone.';
+
+  @override
+  String get vpnBlocking =>
+      'A VPN on this phone is blocking sharing. Turn it off, or exclude Share Link in its settings.';
+
+  @override
+  String get openVpnSettings => 'VPN settings';
 }

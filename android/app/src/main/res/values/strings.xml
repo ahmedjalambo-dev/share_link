@@ -5,6 +5,7 @@
     <string name="notif_title">Sharing Wi-Fi</string>
     <string name="notif_starting">Starting Wi-Fi Direct…</string>
     <string name="notif_recovering">Restarting the network…</string>
+    <string name="notif_vpn_blocking">A VPN on this phone is blocking sharing. Turn it off, or exclude Share Link in its settings.</string>
     <string name="notif_running_text">Network: %1$s\nPassword: %2$s\nProxy: %3$s:%4$d</string>
     <string name="notif_stop">Stop</string>
     <string name="notif_start">Start</string>

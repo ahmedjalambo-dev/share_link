@@ -919,6 +919,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Works on any phone, including iPhone.'**
   String get waysSubtitle;
+
+  /// No description provided for @vpnBlocking.
+  ///
+  /// In en, this message translates to:
+  /// **'A VPN on this phone is blocking sharing. Turn it off, or exclude Share Link in its settings.'**
+  String get vpnBlocking;
+
+  /// No description provided for @openVpnSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'VPN settings'**
+  String get openVpnSettings;
 }
 
 class _AppLocalizationsDelegate

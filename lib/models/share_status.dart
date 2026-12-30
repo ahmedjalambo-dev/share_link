@@ -18,6 +18,7 @@ class ShareStatus {
     this.startedAt,
     this.upstreamAvailable = true,
     this.upstreamInternet = true,
+    this.vpnBlocking = false,
     this.whatsAppProxy = false,
     this.recovering = false,
     this.band,
@@ -47,6 +48,7 @@ class ShareStatus {
       startedAt: _time(map['startedAt']),
       upstreamAvailable: map['upstreamAvailable'] as bool? ?? true,
       upstreamInternet: map['upstreamInternet'] as bool? ?? true,
+      vpnBlocking: map['vpnBlocking'] == true,
       whatsAppProxy: map['whatsAppProxy'] == true,
       recovering: map['recovering'] == true,
       band: map['band'] as String?,
@@ -83,6 +85,10 @@ class ShareStatus {
   /// The Wi-Fi passed Android's internet check; false while the provider is
   /// down or the network wants a login page.
   final bool upstreamInternet;
+
+  /// A VPN on this phone keeps the app off the Wi-Fi, so no device gets internet
+  /// until it's turned off or leaves this app out.
+  final bool vpnBlocking;
 
   /// The experimental WhatsApp proxy ports are open on Phone A.
   final bool whatsAppProxy;

@@ -90,6 +90,24 @@ class ConnectionLimiterTest {
     }
 
     @Test
+    fun closeAll_closesBothSidesOfOneDevice_andKeepsPlacesUntilReleased() {
+        val gone = open(busy, 3)
+        val stays = open(other, 1)
+        val upstream = FakeConnection()
+        limiter.attach(gone[0], upstream)
+
+        assertEquals(3, limiter.closeAll(busy))
+        assertEquals(listOf(true, true, true), gone.map { it.closed })
+        assertTrue(upstream.closed)
+        assertFalse(stays[0].closed)
+
+        gone.forEach(limiter::release)
+        assertEquals(0, limiter.closeAll(busy))
+        open(other, 3)
+        assertFalse(limiter.admit(other, FakeConnection()))
+    }
+
+    @Test
     fun release_freesThePlace() {
         val big = open(busy, 4)
         limiter.release(big[2])

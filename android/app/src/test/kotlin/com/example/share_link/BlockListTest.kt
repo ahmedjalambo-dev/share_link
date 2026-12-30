@@ -39,14 +39,17 @@ class BlockListTest {
     }
 
     @Test
-    fun registry_showsABlockedDeviceThatOnlyTriedToConnect() {
+    fun registry_looksUpABlockedDeviceThatOnlyTriedToConnect() {
         val registry = DeviceRegistry()
         val address = InetAddress.getByName("192.168.49.37")
+        var lookedUp: InetAddress? = null
+        registry.onNewDevice = { lookedUp = it }
         registry.block(address)
         registry.touch(address)
-        registry.setMac(address, "aa:bb:cc:dd:ee:01")
-        val device = registry.snapshot(0, emptyMap()).single()
-        assertTrue(device.blocked)
-        assertEquals("aa:bb:cc:dd:ee:01", device.mac)
+        assertEquals(address, lookedUp)
+        // Its MAC shows it's another phone on the blocked one's old IP.
+        registry.setMac(address, "aa:bb:cc:dd:ee:02")
+        registry.unblock(address)
+        assertEquals("aa:bb:cc:dd:ee:02", registry.snapshot(0, emptyMap()).single().mac)
     }
 }

@@ -386,9 +386,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deviceNicknameHelper => 'Leave empty to use its own name.';
 
   @override
-  String get deviceBlocked => 'Blocked';
-
-  @override
   String get band => 'Wi-Fi band';
 
   @override
@@ -439,7 +436,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deviceBlockConfirm =>
-      'It won\'t get internet until you unblock it (here or in Settings).';
+      'It won\'t get internet, and it leaves this list. To unblock it: Settings → Blocked devices.';
 
   @override
   String get deviceUnblock => 'Unblock';

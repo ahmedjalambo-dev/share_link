@@ -65,6 +65,11 @@ class ShareService : Service() {
     /** Checks in a row that didn't find the group; one can be a passing hiccup. */
     private var groupMisses = 0
 
+    private val departures = DepartureDetector()
+
+    /** Devices being asked right now whether they're still there. */
+    private val asking = HashSet<InetAddress>()
+
     /** The Wi-Fi passed Android's internet check; see [registerWifiCallback]. */
     @Volatile
     private var upstreamValidated = true
@@ -276,7 +281,7 @@ class ShareService : Service() {
         if (destroyed || recovering || proxy == null) return
         // Below Android 10 the name is random, so only the group's existence is checked.
         val expected = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ShareState.current.ssid else null
-        wifiDirect.checkGroup(expected) { ok, groupMhz ->
+        wifiDirect.checkGroup(expected) { ok, groupMhz, members ->
             if (destroyed || recovering) return@checkGroup
             when {
                 ok -> {
@@ -284,12 +289,38 @@ class ShareService : Service() {
                     // The router may change channel mid-session.
                     val mismatch = channelMismatch(wifiFrequency(), groupMhz)
                     ShareState.update { it.copy(channelMismatch = mismatch) }
+                    dropDepartedDevices(members)
                     scheduleGroupCheck()
                 }
                 ++groupMisses < GROUP_MISSES_BEFORE_LOST -> scheduleGroupCheck(GROUP_RECHECK_MS)
                 else -> startRecovery("group gone")
             }
         }
+    }
+
+    /** Takes the devices that left the network off the list and closes what they left open. */
+    private fun dropDepartedDevices(members: List<GroupMember>) {
+        val server = proxy ?: return
+        val found = departures.check(members, server.devices.present())
+        found.gone.forEach(server::deviceLeft)
+        found.unsure.forEach { askIfThere(server, it) }
+    }
+
+    /** Below Android 15 only the device itself can tell whether it's the one that left. */
+    private fun askIfThere(server: ProxyServer, address: InetAddress) {
+        if (!asking.add(address)) return
+        val started = server.launch {
+            val there = NetworkUtils.isDeviceThere(address)
+            mainHandler.post {
+                asking.remove(address)
+                when (there) {
+                    true -> departures.isHere(address).forEach(server::deviceLeft)
+                    false -> server.deviceLeft(address)
+                    null -> {} // Asked again at the next check.
+                }
+            }
+        }
+        if (!started) asking.remove(address)
     }
 
     private fun startRecovery(reason: String) {
@@ -733,13 +764,11 @@ class ShareService : Service() {
                     ),
                 )
                 server.devices.block(ip)
+                // Off the list right away instead of on the next stats tick; Settings lists it now.
+                ShareState.update { state -> state.copy(devices = state.devices.filter { it.address != address }) }
             } else {
                 settings.removeBlocked(address)
                 server?.devices?.unblock(ip)
-            }
-            // Show it right away instead of on the next stats tick.
-            ShareState.update { state ->
-                state.copy(devices = state.devices.map { if (it.address == address) it.copy(blocked = blocked) else it })
             }
             return true
         }

@@ -80,6 +80,50 @@ class DeviceRegistryTest {
     }
 
     @Test
+    fun aDeviceThatLeft_isOffTheList_untilItConnectsAgain() {
+        val registry = DeviceRegistry()
+        val seen = mutableListOf<InetAddress>()
+        registry.onNewDevice = { seen.add(it) }
+        registry.opened(phone, FakeConnection())
+        registry.nameDevice(phone, "iPhone", NameSource.USER_AGENT)
+        registry.opened(other, FakeConnection())
+        registry.countDown(other, 10)
+
+        registry.markLeft(phone)
+        assertEquals(setOf(other), registry.present())
+        // The last bytes of its closing connections don't bring it back.
+        registry.countDown(phone, 5_000)
+        assertEquals(listOf("192.168.49.80"), registry.snapshot(0, emptyMap()).map { it.address })
+
+        registry.opened(phone, FakeConnection())
+        val back = registry.snapshot(1_000, emptyMap()).first { it.address == "192.168.49.37" }
+        assertEquals("iPhone", back.name)
+        assertEquals(5_000L, back.bytesDown)
+        // Looked up again: it could be another phone on the same IP.
+        assertEquals(listOf(phone, other, phone), seen)
+    }
+
+    @Test
+    fun aBlockedDevice_isNotListed_butItsLeavingIsFollowed() {
+        val registry = DeviceRegistry()
+        val seen = mutableListOf<InetAddress>()
+        registry.onNewDevice = { seen.add(it) }
+        registry.opened(phone, FakeConnection())
+        registry.block(phone)
+        assertTrue(registry.snapshot(0, emptyMap()).isEmpty())
+        assertEquals(setOf(phone), registry.present())
+
+        registry.markLeft(phone)
+        registry.touch(phone)
+        // Looked up again when something on its IP tries to connect.
+        assertEquals(listOf(phone, phone), seen)
+        assertTrue(registry.snapshot(0, emptyMap()).isEmpty())
+
+        registry.unblock(phone)
+        assertEquals("192.168.49.37", registry.snapshot(0, emptyMap()).single().address)
+    }
+
+    @Test
     fun ownAddress_isNeverListed() {
         val owner = InetAddress.getByName(DIRECT_OWNER_IP)
         var asked = 0

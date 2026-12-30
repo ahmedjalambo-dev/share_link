@@ -142,6 +142,36 @@ class ProxyServerTest {
     }
 
     @Test
+    fun aDeviceThatLeft_losesItsTunnel_evenWhileTheSiteKeepsSending() {
+        ServerSocket(0, 2, loopback).use { listener ->
+            connect(to = listener.localPort) // The phone: it never reads again.
+            val client = listener.accept().also(sockets::add)
+            val upstream = connect(to = listener.localPort)
+            val site = listener.accept().also(sockets::add)
+            val phone = InetAddress.getByName("192.168.49.37")
+            assertTrue(server.limiter.admit(phone, client))
+            server.devices.opened(phone, client)
+            val tunnel = thread { server.tunnel(client, client.getInputStream(), upstream) }
+            val sending = thread {
+                try {
+                    while (true) site.getOutputStream().write(ByteArray(64 * 1024))
+                } catch (e: IOException) {
+                    // The proxy closed its side.
+                }
+            }
+            tunnel.join(300)
+            assertTrue(tunnel.isAlive)
+
+            server.deviceLeft(phone)
+            tunnel.join(5_000)
+            sending.join(5_000)
+            assertFalse(tunnel.isAlive)
+            assertFalse(sending.isAlive)
+            assertFalse(phone in server.devices.present())
+        }
+    }
+
+    @Test
     fun aPassingAcceptError_doesNotStopAccepting() {
         server.start(loopback)
         var failures = 2

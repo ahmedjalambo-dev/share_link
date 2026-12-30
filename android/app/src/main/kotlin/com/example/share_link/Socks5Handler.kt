@@ -80,9 +80,11 @@ internal class Socks5Handler(private val server: ProxyServer) {
             return
         }
         try {
+            if (!server.launch { association.clientToRemote() } || !server.launch { association.remoteToClient() }) {
+                sendReply(out, REP_GENERAL_FAILURE)
+                return
+            }
             sendReply(out, REP_SUCCEEDED, InetSocketAddress(client.localAddress, association.relayPort))
-            server.executor.execute { association.clientToRemote() }
-            server.executor.execute { association.remoteToClient() }
             // The association lives as long as its TCP control connection (RFC 1928 §7).
             holdControlConnection(client, input, association.lastActivity)
         } finally {
@@ -160,6 +162,7 @@ internal class Socks5Handler(private val server: ProxyServer) {
                     val payloadLength = packet.length - headerLength
                     remote.send(DatagramPacket(buffer, headerLength, payloadLength, destination))
                     server.countUp(clientIp, payloadLength.toLong())
+                    server.limiter.touch(control)
                     lastActivity.set(System.currentTimeMillis())
                 }
             } catch (e: IOException) {
@@ -184,6 +187,7 @@ internal class Socks5Handler(private val server: ProxyServer) {
                     System.arraycopy(buffer, 0, reply, header.size, packet.length)
                     relay.send(DatagramPacket(reply, reply.size, destination))
                     server.countDown(clientIp, packet.length.toLong())
+                    server.limiter.touch(control)
                     lastActivity.set(System.currentTimeMillis())
                 }
             } catch (e: IOException) {

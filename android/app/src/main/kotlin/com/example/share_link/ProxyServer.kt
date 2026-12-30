@@ -19,6 +19,7 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
+import java.util.concurrent.FutureTask
 import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicLong
@@ -28,14 +29,16 @@ import java.util.concurrent.atomic.AtomicLong
  * - 0x05 → SOCKS5 ([Socks5Handler]): CONNECT and UDP ASSOCIATE, e.g. Telegram's own proxy setting.
  * - anything else → HTTP ([HttpProxyHandler]): plain requests and CONNECT, for a manual Wi-Fi proxy.
  *
- * One thread per client plus one pump thread per tunnel. Outgoing sockets and DNS go through
- * the network returned by [upstreamNetwork] (Phone A's Wi-Fi).
+ * One thread per client plus one pump thread per tunnel; [ConnectionLimiter] caps the clients.
+ * Outgoing sockets and DNS go through the network returned by [upstreamNetwork] (Phone A's Wi-Fi).
  */
 class ProxyServer(
     private val port: Int,
     internal val upstreamNetwork: () -> Network?,
     /** DNS server of the Wi-Fi network; UDP DNS queries from clients are redirected to it. */
     internal val upstreamDns: () -> InetAddress? = { null },
+    /** Replaced in tests, to act like Android when it can't create another thread. */
+    newThread: (Runnable) -> Thread = { Thread(it) },
 ) {
     val activeConnections = AtomicInteger()
     val bytesUp = AtomicLong()
@@ -45,9 +48,14 @@ class ProxyServer(
     internal val devices = DeviceRegistry(::isThisPhone)
 
     private val threadCounter = AtomicInteger()
-    internal val executor: ExecutorService = Executors.newCachedThreadPool { runnable ->
-        Thread(runnable, "proxy-${threadCounter.incrementAndGet()}").apply { isDaemon = true }
+    private val executor: ExecutorService = Executors.newCachedThreadPool { runnable ->
+        newThread(runnable).apply {
+            name = "proxy-${threadCounter.incrementAndGet()}"
+            isDaemon = true
+        }
     }
+
+    internal val limiter = ConnectionLimiter(MAX_CONNECTIONS)
 
     /** Everything still open, so [stop] can unblock every thread at once. */
     private val openSockets: MutableSet<Socket> = ConcurrentHashMap.newKeySet()
@@ -76,13 +84,13 @@ class ProxyServer(
     @Volatile
     private var running = false
 
-    /** Binds to [bindAddress]:[port] and starts accepting. Throws if the bind fails. */
+    /** Binds to [bindAddress]:[port] and starts accepting. Throws if that fails. */
     @Throws(IOException::class)
     fun start(bindAddress: InetAddress) {
         val server = bindServer(bindAddress, port)
         serverSocket = server
         running = true
-        executor.execute { acceptLoop(server, ::handleClient) }
+        listen(server, ::handleClient)
         Log.i(TAG, "Proxy listening on ${bindAddress.hostAddress}:$port")
     }
 
@@ -109,7 +117,7 @@ class ProxyServer(
         serverSocket = null
         val server = bindServer(bindAddress, port)
         serverSocket = server
-        executor.execute { acceptLoop(server, ::handleClient) }
+        listen(server, ::handleClient)
         relayServers.forEach(::closeQuietly)
         relayServers.clear()
         for (relay in relays) {
@@ -125,7 +133,7 @@ class ProxyServer(
     private fun listenRelay(bindAddress: InetAddress, relay: Relay) {
         val server = bindServer(bindAddress, relay.listenPort)
         relayServers.add(server)
-        executor.execute { acceptLoop(server) { client -> handleRelay(client, relay.targetHost, relay.targetPort) } }
+        listen(server) { client -> handleRelay(client, relay.targetHost, relay.targetPort) }
         Log.i(TAG, "Relay ${bindAddress.hostAddress}:${relay.listenPort} → ${relay.targetHost}:${relay.targetPort}")
     }
 
@@ -177,25 +185,66 @@ class ProxyServer(
         upstreamConnections.remove(connection)
     }
 
-    private fun acceptLoop(server: ServerSocket, handler: (Socket) -> Unit) {
+    /**
+     * Runs [task] on a proxy thread. False if it can't: after [stop], or when Android has no room
+     * for another thread, which must only cost that one connection and not the whole app.
+     */
+    internal fun launch(task: Runnable): Boolean = try {
+        executor.execute(task)
+        true
+    } catch (e: RejectedExecutionException) {
+        false
+    } catch (e: OutOfMemoryError) {
+        // What Thread.start() throws when pthread_create fails.
+        Log.w(TAG, "No thread for a connection: ${e.message}")
+        false
+    }
+
+    /** Accepts connections on [server] in the background. Closes it and throws if that can't start. */
+    private fun listen(server: ServerSocket, handler: (Socket) -> Unit) {
+        if (launch { acceptLoop(server, handler) }) return
+        closeQuietly(server)
+        throw IOException("No thread to accept connections")
+    }
+
+    /** Internal for ProxyServerTest. */
+    internal fun acceptLoop(server: ServerSocket, handler: (Socket) -> Unit) {
         while (running) {
             val client = try {
                 server.accept()
             } catch (e: IOException) {
-                if (running) Log.w(TAG, "accept failed", e)
-                break
+                // Closed by [stop] or [rebind].
+                if (!running || server.isClosed) break
+                // Linux also reports passing network errors here (accept(2)); the listener is fine.
+                Log.w(TAG, "accept failed, trying again", e)
+                try {
+                    Thread.sleep(ACCEPT_RETRY_MS)
+                } catch (e: InterruptedException) {
+                    break
+                }
+                continue
             }
-            val refused = devices.isBlocked(client.inetAddress)
-            // Keep a blocked device in the list (greyed) even if it never got a connection through.
-            if (refused) devices.touch(client.inetAddress)
-            if (refused || activeConnections.get() >= MAX_CONNECTIONS) {
+            val address = client.inetAddress
+            if (devices.isBlocked(address)) {
+                // Keep it in the list (greyed) even if it never got a connection through.
+                devices.touch(address)
                 closeQuietly(client)
                 continue
             }
-            try {
-                executor.execute { handler(client) }
-            } catch (e: RejectedExecutionException) {
+            if (!limiter.admit(address, client)) {
                 closeQuietly(client)
+                continue
+            }
+            val started = launch {
+                try {
+                    handler(client)
+                } finally {
+                    limiter.release(client)
+                }
+            }
+            if (!started) {
+                closeQuietly(client)
+                limiter.release(client)
             }
         }
     }
@@ -306,21 +355,29 @@ class ProxyServer(
     internal fun tunnel(client: Socket, clientIn: InputStream, upstream: Socket) {
         val lastActivity = AtomicLong(System.currentTimeMillis())
         val address = client.inetAddress
+        limiter.attach(client, upstream)
         client.soTimeout = READ_TIMEOUT_MS
         upstream.soTimeout = READ_TIMEOUT_MS
 
-        val downstream = executor.submit(Runnable {
+        val downstream = FutureTask(Runnable {
             try {
-                pipe(upstream.getInputStream(), client.getOutputStream(), lastActivity) { countDown(address, it) }
+                pipe(upstream.getInputStream(), client.getOutputStream(), lastActivity) {
+                    countDown(address, it)
+                    limiter.touch(client)
+                }
             } catch (e: IOException) {
                 // Connection ended.
             } finally {
                 closeQuietly(client)
                 closeQuietly(upstream)
             }
-        })
+        }, Unit)
+        if (!launch(downstream)) throw IOException("No thread for the tunnel")
         try {
-            pipe(clientIn, upstream.getOutputStream(), lastActivity) { countUp(address, it) }
+            pipe(clientIn, upstream.getOutputStream(), lastActivity) {
+                countUp(address, it)
+                limiter.touch(client)
+            }
             if (!upstream.isClosed) upstream.shutdownOutput()
             downstream.get()
         } catch (e: Exception) {
@@ -347,7 +404,8 @@ class ProxyServer(
 
     companion object {
         private const val BACKLOG = 128
-        private const val MAX_CONNECTIONS = 256
+        internal const val MAX_CONNECTIONS = 256
+        private const val ACCEPT_RETRY_MS = 200L
         private const val BUFFER_SIZE = 32 * 1024
         private const val CONNECT_TIMEOUT_MS = 15_000
         private const val HEADER_TIMEOUT_MS = 30_000
